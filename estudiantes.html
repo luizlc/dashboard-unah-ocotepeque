@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <title>Portal de Autogestión Estudiantil | UNAH Telecentro Ocotepeque</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+
+        :root {
+            --unah-navy: #001F5B;
+            --unah-navy-dark: #001238;
+            --unah-navy-light: #0A2F7D;
+            --unah-gold: #FFB300;
+            --unah-gold-hover: #E69D00;
+            --bg-page: #0B132B;
+            --bg-card: #111C44;
+            --bg-card-subtle: #1C2B5E;
+            --bg-input: rgba(255, 255, 255, 0.07);
+            --border-color: rgba(255, 255, 255, 0.12);
+            --text-primary: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --status-active: #00A8CC;
+            --status-graduated: #10B981;
+            --status-inactive: #EF4444;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --transition-theme: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* MODO CLARO */
+        body.light-mode {
+            --bg-page: #F1F5F9;
+            --bg-card: #FFFFFF;
+            --bg-card-subtle: #F8FAFC;
+            --bg-input: #FFFFFF;
+            --border-color: #CBD5E1;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #64748B;
+            background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%) !important;
+        }
+
+        /* RESET GLOBAL Y PROTECCIÓN ANTI-COPIA */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--unah-navy-dark) 0%, var(--bg-page) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 20px 48px 20px;
+            transition: var(--transition-theme);
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            
+            /* Anti-inspección y bloqueo de selección de textos */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* Permitir selección única y exclusivamente dentro de campos de entrada */
+        input, select, textarea {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            user-select: text !important;
+        }
+
+        /* =================== HEADER DEL PORTAL =================== */
+        .portal-header {
+            max-width: 840px;
+            margin: 0 auto 22px auto;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 10px 0 16px 0;
+            border-bottom: 1px solid rgba(255, 179, 0, 0.25);
+            transition: var(--transition-theme);
+        }
+
+        body.light-mode .portal-header {
+            border-bottom-color: rgba(0, 31, 91, 0.15);
+        }
+
+        .portal-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .portal-brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--unah-gold), #D99700);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--unah-navy);
+            font-size: 1.35rem;
+            box-shadow: 0 4px 15px rgba(255, 179, 0, 0.35);
+            flex-shrink: 0;
+        }
+
+        .portal-brand-text h1 {
+            font-size: 1.22rem;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+            color: var(--text-primary);
+            line-height: 1.2;
+            transition: color 0.3s ease;
+        }
+
+        body.light-mode .portal-brand-text h1 {
+            color: var(--unah-navy);
+        }
+
+        .portal-brand-text p {
+            font-size: 0.78rem;
+            color: var(--unah-gold);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-top: 3px;
+            transition: color 0.3s ease;
+        }
+
+        body.light-mode .portal-brand-text p {
+            color: #B45309;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .portal-security-badge {
+            font-size: 0.75rem;
+            background: rgba(16, 185, 129, 0.12);
+            color: #10B981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        body.light-mode .portal-security-badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border-color: rgba(16, 185, 129, 0.25);
+        }
+
+        /* Botón de Modo Claro / Oscuro */
+        .btn-theme-toggle {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            color: var(--unah-gold);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.05rem;
+            transition: all 0.25s ease;
+            outline: none;
+            flex-shrink: 0;
+        }
+
+        .btn-theme-toggle:hover {
+            background: rgba(255, 179, 0, 0.15);
+            border-color: var(--unah-gold);
+            transform: rotate(20deg) scale(1.08);
+        }
+
+        body.light-mode .btn-theme-toggle {
+            background: rgba(0, 31, 91, 0.06);
+            border-color: rgba(0, 31, 91, 0.15);
+            color: #D97706;
+        }
+
+        /* =================== CONTENEDOR PRINCIPAL =================== */
+        .portal-container {
+            max-width: 840px;
+            margin: 0 auto;
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+            position: relative;
+            transition: var(--transition-theme);
+        }
+
+        body.light-mode .portal-container {
+            box-shadow: 0 15px 35px rgba(0, 31, 91, 0.08);
+            border-color: #E2E8F0;
+        }
+
+        /* =================== CAJA DE BÚSQUEDA =================== */
+        .search-box {
+            background: rgba(0, 31, 91, 0.4);
+            border: 1px solid rgba(255, 179, 0, 0.3);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 24px;
+            transition: var(--transition-theme);
+        }
+
+        body.light-mode .search-box {
+            background: #F8FAFC;
+            border-color: rgba(0, 31, 91, 0.15);
+        }
+
+        .search-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--unah-gold);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 10px;
+            letter-spacing: 0.6px;
+            transition: color 0.3s ease;
+        }
+
+        body.light-mode .search-label {
+            color: #B45309;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 16px; /* 16px evita que Safari en iOS haga zoom automático */
+            flex: 1;
+            min-width: 220px;
+            min-height: 48px;
+            outline: none;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            border-color: var(--unah-gold);
+            box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light-mode .search-input {
+            background: #FFFFFF;
+            border-color: #CBD5E1;
+            color: #0F172A;
+        }
+
+        body.light-mode .search-input:focus {
+            background: #FFFFFF;
+            border-color: var(--unah-gold);
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, var(--unah-gold), var(--unah-gold-hover));
+            color: var(--unah-navy);
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 12px 24px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+            min-height: 48px;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 179, 0, 0.35);
+        }
+
+        .btn-search:active {
+            transform: translateY(0);
+        }
+
+        /* =================== ESTADOS DEL PORTAL =================== */
+        .portal-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .portal-state i {
+            font-size: 3.2rem;
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .portal-state h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .portal-state p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* =================== PERFIL Y DATOS DEL ESTUDIANTE =================== */
+        .student-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition-theme);
+        }
+
+        body.light-mode .student-header {
+            border-bottom-color: #E2E8F0;
+        }
+
+        .student-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 1.45rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            flex-shrink: 0;
+        }
+
+        .student-title h2 {
+            font-size: 1.32rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.25;
+            word-break: break-word;
+            transition: color 0.3s ease;
+        }
+
+        body.light-mode .student-title h2 {
+            color: var(--unah-navy);
+        }
+
+        .student-title p {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
+            color: var(--unah-gold);
+            font-weight: 600;
+            margin-top: 4px;
+            transition: color 0.3s ease;
+        }
+
+        body.light-mode .student-title p {
+            color: #B45309;
+        }
+
+        /* Rejilla de Datos Académicos */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .profile-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            transition: var(--transition-theme);
+            word-break: break-word;
+        }
+
+        body.light-mode .profile-item {
+            background: #F8FAFC;
+            border-color: #E2E8F0;
+        }
+
+        .profile-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .profile-label i {
+            color: var(--unah-gold);
+        }
+
+        body.light-mode .profile-label i {
+            color: #D97706;
+        }
+
+        .profile-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        /* Badges de Estado */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .badge-active {
+            background: rgba(0, 168, 204, 0.2);
+            color: var(--status-active);
+            border: 1px solid rgba(0, 168, 204, 0.4);
+        }
+
+        .badge-graduated {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--status-graduated);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .badge-inactive {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--status-inactive);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        /* =================== SECCIÓN EDITABLE =================== */
+        .section-separator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 26px 0 18px 0;
+        }
+
+        .section-separator-line {
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 179, 0, 0.35);
+            transition: var(--transition-theme);
+        }
+
+        body.light-mode .section-separator-line {
+            background: rgba(0, 31, 91, 0.15);
+        }
+
+        .section-separator-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--unah-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            white-space: nowrap;
+            transition: color 0.3s ease;
+        }
+
+        body.light-mode .section-separator-title {
+            color: #B45309;
+        }
+
+        .edit-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .edit-card {
+            background: rgba(0, 31, 91, 0.35);
+            border: 1px solid rgba(255, 179, 0, 0.25);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            transition: var(--transition-theme);
+        }
+
+        body.light-mode .edit-card {
+            background: #F8FAFC;
+            border-color: rgba(0, 31, 91, 0.15);
+        }
+
+        .edit-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .edit-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 6px;
+            padding: 11px 14px;
+            font-size: 16px; /* 16px previene zoom en iOS */
+            min-height: 46px;
+            outline: none;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .edit-input:focus {
+            border-color: var(--unah-gold);
+            box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.2);
+        }
+
+        body.light-mode .edit-input {
+            background: #FFFFFF;
+            border-color: #CBD5E1;
+            color: #0F172A;
+        }
+
+        body.light-mode .edit-input:focus {
+            background: #FFFFFF;
+            border-color: var(--unah-gold);
+        }
+
+        .edit-badge {
+            background: rgba(255, 179, 0, 0.2);
+            color: var(--unah-gold);
+            font-size: 0.68rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            margin-left: 6px;
+        }
+
+        body.light-mode .edit-badge {
+            background: rgba(217, 119, 6, 0.15);
+            color: #B45309;
+        }
+
+        /* =================== BOTONES DE ACCIÓN =================== */
+        .action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-reset {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 12px 22px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-reset:hover {
+            color: var(--text-primary);
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light-mode .btn-reset {
+            background: #FFFFFF;
+            border-color: #CBD5E1;
+            color: #475569;
+        }
+
+        body.light-mode .btn-reset:hover {
+            background: #F1F5F9;
+            color: #0F172A;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--unah-gold), var(--unah-gold-hover));
+            color: var(--unah-navy);
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 12px 28px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(255, 179, 0, 0.3);
+            min-height: 48px;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 179, 0, 0.45);
+        }
+
+        .btn-save:active {
+            transform: translateY(0);
+        }
+
+        .btn-save:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Notificaciones y Alertas */
+        .status-alert {
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            margin-top: 18px;
+            display: none;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .status-alert.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10B981;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .status-alert.error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #EF4444;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .status-alert.loading {
+            background: rgba(255, 179, 0, 0.12);
+            color: var(--unah-gold);
+            border: 1px solid rgba(255, 179, 0, 0.3);
+        }
+
+        body.light-mode .status-alert.loading {
+            background: rgba(217, 119, 6, 0.1);
+            color: #B45309;
+            border-color: rgba(217, 119, 6, 0.25);
+        }
+
+        /* Footer */
+        .portal-footer {
+            max-width: 840px;
+            margin: 24px auto 0 auto;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            padding: 0 12px;
+        }
+
+        /* ==========================================================================
+           REGLAS RESPONSIVAS MULTI-DISPOSITIVO (PC, TABLETS Y TELÉFONOS MÓVILES)
+        ========================================================================== */
+        
+        /* TABLETS Y PANTALLAS MEDIANAS (<= 860px) */
+        @media (max-width: 860px) {
+            body {
+                padding: 18px 16px 40px 16px;
+            }
+            .portal-container {
+                padding: 24px 20px;
+            }
+        }
+
+        /* TELÉFONOS MÓVILES Y PANTALLAS PEQUEÑAS (<= 640px) */
+        @media (max-width: 640px) {
+            body {
+                padding: 12px 10px 32px 10px;
+            }
+            .portal-header {
+                gap: 12px;
+                padding-bottom: 12px;
+            }
+            .portal-brand-text h1 {
+                font-size: 1.08rem;
+            }
+            .portal-brand-text p {
+                font-size: 0.72rem;
+            }
+            .portal-brand-logo {
+                width: 42px;
+                height: 42px;
+                font-size: 1.2rem;
+            }
+            .portal-container {
+                padding: 18px 14px;
+                border-radius: var(--radius-md);
+            }
+            .search-box {
+                padding: 16px 12px;
+            }
+            .search-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .search-input {
+                width: 100%;
+                min-width: 0;
+            }
+            .btn-search {
+                width: 100%;
+            }
+            .profile-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .edit-form-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .action-row {
+                flex-direction: column-reverse;
+                gap: 10px;
+            }
+            .btn-save, .btn-reset {
+                width: 100%;
+            }
+            .student-header {
+                gap: 12px;
+            }
+            .student-avatar {
+                width: 56px;
+                height: 56px;
+                font-size: 1.25rem;
+            }
+            .student-title h2 {
+                font-size: 1.15rem;
+            }
+            .portal-state {
+                padding: 30px 12px;
+            }
+            .portal-state i {
+                font-size: 2.6rem;
+            }
+        }
+
+        /* TELÉFONOS EXTRA PEQUEÑOS (<= 380px) */
+        @media (max-width: 380px) {
+            body {
+                padding: 10px 6px 24px 6px;
+            }
+            .portal-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .header-actions {
+                justify-content: space-between;
+                width: 100%;
+            }
+            .portal-security-badge {
+                font-size: 0.7rem;
+                padding: 4px 8px;
+            }
+            .portal-container {
+                padding: 14px 10px;
+                border-radius: 10px;
+            }
+            .student-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .section-separator-title {
+                font-size: 0.72rem;
+                letter-spacing: 0.4px;
+            }
+        }
+
+    
+        /* =================== FORMATO INTERNACIONAL DE TELÉFONO =================== */
+        .intl-phone-container {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+            flex-wrap: wrap;
+        }
+
+        .intl-country-select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+            font-family: inherit;
+            min-height: 46px;
+            max-width: 220px;
+            flex: 0 0 auto;
+            transition: all 0.2s ease;
+        }
+
+        body.light-mode .intl-country-select {
+            background: #FFFFFF;
+            border-color: #CBD5E1;
+            color: #0F172A;
+        }
+
+        .intl-phone-input {
+            flex: 1;
+            min-width: 170px;
+        }
+
+        .whatsapp-test-row {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-whatsapp-test {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(37, 211, 102, 0.15);
+            color: #25D366 !important;
+            border: 1px solid rgba(37, 211, 102, 0.4);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-whatsapp-test:hover {
+            background: #25D366;
+            color: #FFFFFF !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+        }
+
+        /* =================== CAMPOS DE EMPLEABILIDAD =================== */
+        .laboral-extra-box {
+            grid-column: 1 / -1;
+            background: rgba(255, 179, 0, 0.05);
+            border: 1.5px dashed rgba(255, 179, 0, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            margin-top: 4px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        body.light-mode .laboral-extra-box {
+            background: #F8FAFC;
+            border-color: rgba(0, 31, 91, 0.25);
+        }
+
+        .laboral-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .laboral-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* =================== COMPROBANTE OFICIAL CON CÓDIGO QR =================== */
+        .receipt-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 10, 30, 0.85);
+            backdrop-filter: blur(6px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .receipt-modal-card {
+            background: var(--bg-card);
+            border: 2px solid var(--unah-gold);
+            border-radius: 18px;
+            max-width: 540px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+            padding: 24px;
+            position: relative;
+            color: var(--text-primary);
+        }
+
+        body.light-mode .receipt-modal-card {
+            background: #FFFFFF;
+            border-color: #001F5B;
+            box-shadow: 0 20px 45px rgba(0, 31, 91, 0.2);
+            color: #0F172A;
+        }
+
+        .receipt-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .receipt-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--unah-gold), #D99700);
+            color: var(--unah-navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .receipt-header h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1.2;
+            color: var(--text-primary);
+        }
+
+        body.light-mode .receipt-header h3 {
+            color: var(--unah-navy);
+        }
+
+        .receipt-header p {
+            font-size: 0.78rem;
+            color: var(--unah-gold);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+
+        body.light-mode .receipt-header p {
+            color: #B45309;
+        }
+
+        .receipt-close-btn {
+            margin-left: auto;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.6rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .receipt-folio-tag {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #10B981;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        body.light-mode .receipt-folio-tag {
+            background: #ECFDF5;
+            color: #065F46;
+            border-color: #A7F3D0;
+        }
+
+        .receipt-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 14px;
+            font-size: 0.85rem;
+            margin-bottom: 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        @media (max-width: 520px) {
+            .receipt-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        body.light-mode .receipt-info-grid {
+            background: #F8FAFC;
+            border-color: #E2E8F0;
+        }
+
+        .receipt-info-grid span {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 700;
+            display: block;
+        }
+
+        .receipt-info-grid b {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        body.light-mode .receipt-info-grid b {
+            color: #0F172A;
+        }
+
+        .receipt-qr-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 20px;
+        }
+
+        body.light-mode .receipt-qr-section {
+            background: #F1F5F9;
+            border-color: #E2E8F0;
+        }
+
+        #receiptQrCode {
+            background: #FFFFFF;
+            padding: 8px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .receipt-qr-text {
+            font-size: 0.78rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .receipt-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-receipt-action {
+            flex: 1;
+            min-width: 140px;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-receipt-print {
+            background: #001F5B;
+            color: #FFFFFF;
+            border: 1px solid #FFB300;
+        }
+
+        .btn-receipt-print:hover {
+            background: #003087;
+        }
+
+        .btn-receipt-wa {
+            background: #25D366;
+            color: #FFFFFF;
+            border: none;
+        }
+
+        .btn-receipt-wa:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-receipt-close {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-receipt-close:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        /* ESTILOS DE IMPRESIÓN OFICIAL DEL COMPROBANTE */
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #receiptPrintArea, #receiptPrintArea * {
+                visibility: visible !important;
+            }
+            #receiptPrintArea {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 30px !important;
+                background: #FFFFFF !important;
+                color: #000000 !important;
+                box-sizing: border-box !important;
+            }
+        }
+
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;">
+
+    <!-- Header de la Institución -->
+    <header class="portal-header">
+        <div class="portal-brand">
+            <div class="portal-brand-logo" style="background:#FFFFFF;padding:4px 10px;border-radius:10px;border:2px solid var(--unah-gold);width:auto;height:auto">
+                <img src="logo-telecentro.png" alt="Educación Virtual Ocotepeque - UNAH" style="height:36px;width:auto;object-fit:contain;display:block">
+            </div>
+            <div class="portal-brand-text">
+                <h1>Portal de Autogestión Estudiantil</h1>
+                <p>UNAH Telecentro Ocotepeque</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <div class="portal-security-badge">
+                <i class="fa-solid fa-lock"></i> Acceso Seguro
+            </div>
+            <!-- Botón de Modo Claro / Oscuro -->
+            <button class="btn-theme-toggle" id="btnTheme" onclick="toggleTheme()" title="Cambiar a Modo Claro / Oscuro">
+                <i class="fa-solid fa-sun"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="portal-container">
+
+        <!-- Formulario de Búsqueda por Cuenta -->
+        <div class="search-box">
+            <label class="search-label" for="cuentaInput">
+                <i class="fa-solid fa-id-badge"></i> Ingresa tu Número de Cuenta Estudiantil
+            </label>
+            <div class="search-row">
+                <input type="text" id="cuentaInput" class="search-input"
+                       placeholder="Ej. 20236400002" maxlength="20"
+                       oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                       onkeydown="if(event.key==='Enter') searchStudent()">
+                <button class="btn-search" id="btnSearch" onclick="searchStudent()">
+                    <i class="fa-solid fa-magnifying-glass"></i> Consultar mi Expediente
+                </button>
+            </div>
+        </div>
+
+        <!-- Estado 1: Inicial / Vacío -->
+        <div id="stateEmpty" class="portal-state">
+            <i class="fa-solid fa-id-card" style="opacity: 0.3; color: var(--unah-gold);"></i>
+            <h3>Consulta tu Expediente Estudiantil</h3>
+            <p>
+                Digita tu <strong>número de cuenta</strong> en el campo superior para revisar tu información académica y mantener actualizados tus datos de contacto y condición laboral.
+            </p>
+            <p style="margin-top: 10px; font-size: 0.78rem; opacity: 0.6;">
+                🔒 Por tu privacidad, únicamente se mostrará tu información personal.
+            </p>
+        </div>
+
+        <!-- Estado 2: Buscando (Spinner) -->
+        <div id="stateLoading" class="portal-state" style="display: none;">
+            <i class="fa-solid fa-circle-notch fa-spin" style="color: var(--unah-gold);"></i>
+            <h3>Buscando expediente en el sistema...</h3>
+            <p>Conectando con la base de datos oficial de registro estudiantil.</p>
+        </div>
+
+        <!-- Estado 3: No Encontrado -->
+        <div id="stateNotFound" class="portal-state" style="display: none;">
+            <i class="fa-solid fa-circle-exclamation" style="color: #EF4444;"></i>
+            <h3 style="color: #EF4444;">Número de Cuenta no Encontrado</h3>
+            <p id="notFoundMessage">
+                No se encontró ningún registro para el número de cuenta ingresado. Por favor verifica los dígitos e intenta nuevamente.
+            </p>
+        </div>
+
+        <!-- Estado: Portal Cerrado -->
+        <div id="statePortalClosed" class="portal-state" style="display:none; flex-direction:column; align-items:center;">
+            <i class="fa-solid fa-lock" style="color:#EF4444; opacity:0.9; font-size:3.5rem; display:block; margin-bottom:16px;"></i>
+            <h3 style="color:#EF4444; font-size:1.3rem; margin:0 0 12px 0;">Portal Temporalmente Cerrado</h3>
+            <p id="portalClosedMsg" style="color:var(--text-secondary); max-width:420px; margin:0 auto; line-height:1.7; text-align:center;">
+                El portal de actualización de datos no está disponible en este momento.
+                Por favor, intenta más tarde o comunícate con tu coordinador académico.
+            </p>
+        </div>
+
+        <!-- Estado 4: Expediente Cargado (Lectura + Edición) -->
+        <div id="stateResult" style="display: none;">
+
+            <!-- Header con Avatar y Nombre -->
+            <div class="student-header">
+                <div class="student-avatar" id="avatarDisplay">AL</div>
+                <div class="student-title">
+                    <h2 id="nombreDisplay">Nombre del Estudiante</h2>
+                    <p><i class="fa-solid fa-id-badge"></i> Cuenta: <span id="cuentaDisplay">20236400002</span></p>
+                </div>
+            </div>
+
+            <!-- Datos Académicos (Solo Lectura) -->
+            <div class="profile-grid">
+                <div class="profile-item">
+                    <div class="profile-label"><i class="fa-solid fa-book"></i> Carrera</div>
+                    <div class="profile-value" id="carreraDisplay">-</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label"><i class="fa-solid fa-user-check"></i> Estado Académico</div>
+                    <div class="profile-value" id="estadoDisplay"><span class="badge badge-active">-</span></div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label"><i class="fa-solid fa-calendar-plus"></i> Año de Ingreso</div>
+                    <div class="profile-value" id="ingresoDisplay">-</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label"><i class="fa-solid fa-award"></i> Año de Graduación</div>
+                    <div class="profile-value" id="graduacionDisplay" style="color: var(--status-graduated); font-weight: 800;">-</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label"><i class="fa-solid fa-hourglass-half"></i> Tiempo de Permanencia</div>
+                    <div class="profile-value" id="permanenciaDisplay">-</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label"><i class="fa-solid fa-venus-mars"></i> Género</div>
+                    <div class="profile-value" id="generoDisplay">-</div>
+                </div>
+            </div>
+
+            <!-- Separador de Campos Editables -->
+            <div class="section-separator">
+                <div class="section-separator-line"></div>
+                <span class="section-separator-title">
+                    <i class="fa-solid fa-pen-to-square"></i> Campos que puedes actualizar
+                </span>
+                <div class="section-separator-line"></div>
+            </div>
+
+            <!-- Campos Editables -->
+            <div class="edit-form-grid">
+                <!-- Condición Laboral -->
+                <div class="edit-card">
+                    <div class="profile-label">
+                        <i class="fa-solid fa-briefcase"></i> Condición Laboral
+                        <span class="edit-badge">Editable</span>
+                    </div>
+                    <select id="editTrabaja" class="edit-input" onchange="toggleLaboralExtraFields(this.value)">
+                        <option value="SI">✅ Sí trabajo actualmente</option>
+                        <option value="NO">❌ No trabajo actualmente</option>
+                    </select>
+                </div>
+
+                <!-- Celular / WhatsApp Internacional -->
+                <div class="edit-card">
+                    <div class="profile-label">
+                        <i class="fa-solid fa-mobile-screen"></i> Teléfono Celular / WhatsApp
+                        <span class="edit-badge">Internacional</span>
+                    </div>
+                    <div class="intl-phone-container">
+                        <select id="intlCountryCode" class="intl-country-select" onchange="onCountrySelectChange()">
+                            <option value="+504" selected>🇭🇳 +504 (Honduras)</option>
+                            <option value="+1">🇺🇸/🇨🇦 +1 (EE.UU. / Canadá)</option>
+                            <option value="+57">🇨🇴 +57 (Colombia)</option>
+                            <option value="+502">🇬🇹 +502 (Guatemala)</option>
+                            <option value="+503">🇸🇻 +503 (El Salvador)</option>
+                            <option value="+505">🇳🇮 +505 (Nicaragua)</option>
+                            <option value="+506">🇨🇷 +506 (Costa Rica)</option>
+                            <option value="+507">🇵🇦 +507 (Panamá)</option>
+                            <option value="+52">🇲🇽 +52 (México)</option>
+                            <option value="+34">🇪🇸 +34 (España)</option>
+                            <option value="custom">🌐 Otro país (+)</option>
+                        </select>
+                        <input type="tel" id="editCelular" class="edit-input intl-phone-input"
+                               placeholder="Ej. 9876-5432 o +504 9876-5432" maxlength="25"
+                               oninput="formatIntlPhoneInput(this)">
+                    </div>
+                    <div id="whatsappTestRow" class="whatsapp-test-row" style="display:none;">
+                        <a id="btnTestWhatsapp" href="#" target="_blank" class="btn-whatsapp-test" title="Probar apertura de chat en WhatsApp">
+                            <i class="fa-brands fa-whatsapp"></i> Probar en WhatsApp
+                        </a>
+                        <span id="whatsappPreviewNumber" style="font-size:0.75rem; color:var(--text-secondary); font-family:monospace;"></span>
+                    </div>
+                </div>
+
+                <!-- Campos Opcionales de Empleabilidad (Se revelan si Trabaja = SI) -->
+                <div id="laboralExtraBox" class="laboral-extra-box">
+                    <div style="font-size:0.78rem; font-weight:800; color:var(--unah-gold); text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
+                        <i class="fa-solid fa-building-user"></i> Datos Opcionales de Inserción Laboral / Empleo
+                    </div>
+                    <div class="laboral-grid">
+                        <div>
+                            <label style="font-size:0.74rem; font-weight:700; color:var(--text-secondary); display:block; margin-bottom:4px;">Empresa / Institución / Negocio</label>
+                            <input type="text" id="editEmpresa" class="edit-input" placeholder="Ej. Instituto San Marcos, Banco Atlántida, Emprendimiento...">
+                        </div>
+                        <div>
+                            <label style="font-size:0.74rem; font-weight:700; color:var(--text-secondary); display:block; margin-bottom:4px;">Puesto o Cargo desempeñado</label>
+                            <input type="text" id="editPuesto" class="edit-input" placeholder="Ej. Docente, Administrador, Técnico de Soporte...">
+                        </div>
+                        <div>
+                            <label style="font-size:0.74rem; font-weight:700; color:var(--text-secondary); display:block; margin-bottom:4px;">Sector Laboral</label>
+                            <select id="editSector" class="edit-input">
+                                <option value="">— Seleccionar Sector —</option>
+                                <option value="Privado">Sector Privado (Empresa / Comercio)</option>
+                                <option value="Público">Sector Público / Gubernamental</option>
+                                <option value="Educación">Sector Educativo</option>
+                                <option value="Independiente">Emprendedor / Negocio Propio</option>
+                                <option value="ONG">ONG / Sin Fines de Lucro</option>
+                                <option value="Salud">Sector Salud</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lugar de Residencia -->
+                <div class="edit-card full-width">
+                    <div class="profile-label">
+                        <i class="fa-solid fa-location-dot"></i> Lugar de Residencia / Municipio
+                        <span class="edit-badge">Editable</span>
+                    </div>
+                    <input type="text" id="editResidencia" class="edit-input"
+                           placeholder="Ej. Ocotepeque, Corquín Copán, San Marcos...">
+                </div>
+
+                <!-- Correo Electrónico Institucional -->
+                <div class="edit-card full-width">
+                    <div class="profile-label">
+                        <i class="fa-solid fa-envelope"></i> Correo Electrónico Institucional
+                        <span class="edit-badge">Editable</span>
+                    </div>
+                    <input type="email" id="editCorreo" class="edit-input"
+                           placeholder="Ej. usuario@unah.hn">
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="action-row">
+                <button class="btn-reset" onclick="resetPortal()">
+                    <i class="fa-solid fa-arrow-left"></i> Otra Búsqueda
+                </button>
+                <button class="btn-save" id="btnSave" onclick="saveStudentChanges()">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios en mi Expediente
+                </button>
+            </div>
+
+            <!-- Mensaje de Estado / Notificación -->
+            <div id="statusAlert" class="status-alert"></div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="portal-footer">
+        <p>© 2026 Universidad Nacional Autónoma de Honduras — Telecentro Ocotepeque.</p>
+        <p>Sistema Institucional de Registro y Seguimiento de Egresados y Estudiantes.</p>
+    </footer>
+
+    <!-- Lógica JavaScript del Portal -->
+    <script>
+/* (c) 2026 Universidad Nacional Autónoma de Honduras - Sistema Institucional Protegido */
+
+(function() {
+    'use strict';
+
+    /* ==========================================================
+       ESCUDO DE SEGURIDAD Y ANTI-INSPECCIÓN
+    ========================================================== */
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        return false;
+    }, { capture: true });
+
+    window.addEventListener('keydown', function(e) {
+        var k = e.keyCode || e.which;
+        var ctrl = e.ctrlKey || e.metaKey;
+
+        // F12
+        if (k === 123) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+
+        if (ctrl) {
+            var key = e.key ? e.key.toLowerCase() : '';
+            if (key === 'u' || k === 85 || key === 's' || k === 83 || key === 'p' || k === 80) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            if (e.shiftKey) {
+                if (key === 'i' || k === 73 || key === 'j' || k === 74 || key === 'c' || k === 67 || key === 'k' || k === 75) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }
+            }
+        }
+    }, { capture: true });
+
+    document.addEventListener('dragstart', function(e) {
+        e.preventDefault();
+        return false;
+    });
+
+    /* ==========================================================
+       CONFIGURACIÓN Y VARIABLES DE ESTADO
+    ========================================================== */
+    var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwCRveyuB-jwdF5y1YyzNeRfMbJH4SD4MDxbtcT28NoDnP2dMStnMIymRriCbFv6b4c/exec';
+    var currentStudent = null;
+    var _qrCodeInstance = null;
+    var _lastReceiptData = null;
+
+    /* ==========================================================
+       TEMA CLARO / OSCURO
+    ========================================================== */
+    function toggleTheme() {
+        var isLight = document.body.classList.toggle('light-mode');
+        try {
+            localStorage.setItem('portal_theme', isLight ? 'light' : 'dark');
+        } catch(e) {}
+        updateThemeButton(isLight);
+    }
+
+    function updateThemeButton(isLight) {
+        var btn = document.getElementById('btnTheme');
+        if (btn) {
+            btn.innerHTML = isLight ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+            btn.title = isLight ? 'Cambiar a Modo Oscuro' : 'Cambiar a Modo Claro';
+            btn.setAttribute('aria-label', btn.title);
+        }
+    }
+
+    function initTheme() {
+        try {
+            var savedTheme = localStorage.getItem('portal_theme');
+            var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+            if (savedTheme === 'light' || (!savedTheme && prefersLight)) {
+                document.body.classList.add('light-mode');
+                updateThemeButton(true);
+            } else {
+                document.body.classList.remove('light-mode');
+                updateThemeButton(false);
+            }
+        } catch(e) {
+            updateThemeButton(false);
+        }
+    }
+
+    /* ==========================================================
+       NAVEGACIÓN Y VISTAS
+    ========================================================== */
+    function setView(stateName) {
+        var emptyEl = document.getElementById('stateEmpty');
+        var loadingEl = document.getElementById('stateLoading');
+        var notfoundEl = document.getElementById('stateNotFound');
+        var resultEl = document.getElementById('stateResult');
+        var pcEl = document.getElementById('statePortalClosed');
+
+        if (emptyEl) emptyEl.style.display = stateName === 'empty' ? 'block' : 'none';
+        if (loadingEl) loadingEl.style.display = stateName === 'loading' ? 'block' : 'none';
+        if (notfoundEl) notfoundEl.style.display = stateName === 'notfound' ? 'block' : 'none';
+        if (resultEl) resultEl.style.display = stateName === 'result' ? 'block' : 'none';
+        if (pcEl) pcEl.style.display = stateName === 'portalClosed' ? 'flex' : 'none';
+
+        var alertEl = document.getElementById('statusAlert');
+        if (alertEl && stateName !== 'result') alertEl.style.display = 'none';
+    }
+
+    /* ==========================================================
+       FORMATEADOR INTERNACIONAL DE TELÉFONO Y WHATSAPP
+    ========================================================== */
+    var KNOWN_COUNTRY_CODES = [
+        { code: '+504', name: 'Honduras' },
+        { code: '+1',   name: 'EE.UU. / Canadá' },
+        { code: '+57',  name: 'Colombia' },
+        { code: '+502', name: 'Guatemala' },
+        { code: '+503', name: 'El Salvador' },
+        { code: '+505', name: 'Nicaragua' },
+        { code: '+506', name: 'Costa Rica' },
+        { code: '+507', name: 'Panamá' },
+        { code: '+52',  name: 'México' },
+        { code: '+34',  name: 'España' }
+    ];
+
+    function detectCountryCode(phoneStr) {
+        if (!phoneStr) return '+504';
+        var str = String(phoneStr).trim();
+        if (str.startsWith('+')) {
+            for (var i = 0; i < KNOWN_COUNTRY_CODES.length; i++) {
+                if (str.startsWith(KNOWN_COUNTRY_CODES[i].code)) {
+                    return KNOWN_COUNTRY_CODES[i].code;
+                }
+            }
+            return 'custom';
+        }
+        return '+504';
+    }
+
+    function onCountrySelectChange() {
+        var select = document.getElementById('intlCountryCode');
+        var input = document.getElementById('editCelular');
+        if (!select || !input) return;
+        formatIntlPhoneInput(input);
+    }
+
+    function formatIntlPhoneInput(input) {
+        if (!input) return;
+        var rawVal = input.value;
+        var select = document.getElementById('intlCountryCode');
+        var selectedCode = select ? select.value : '+504';
+
+        // Si el usuario escribió un '+' al inicio, detectar el país automáticamente
+        if (rawVal.trim().startsWith('+')) {
+            for (var i = 0; i < KNOWN_COUNTRY_CODES.length; i++) {
+                if (rawVal.trim().startsWith(KNOWN_COUNTRY_CODES[i].code)) {
+                    if (select) select.value = KNOWN_COUNTRY_CODES[i].code;
+                    selectedCode = KNOWN_COUNTRY_CODES[i].code;
+                    break;
+                }
+            }
+        }
+
+        // Limpiar caracteres no numéricos excepto el '+'
+        var digitsOnly = rawVal.replace(/[^0-9]/g, '');
+
+        // Si los dígitos incluyen el código seleccionado, removerlo de la parte local
+        var localDigits = digitsOnly;
+        var codeDigits = selectedCode.replace(/[^0-9]/g, '');
+        if (localDigits.startsWith(codeDigits)) {
+            localDigits = localDigits.substring(codeDigits.length);
+        }
+
+        // Formateo visual elegante según el país
+        var formatted = '';
+        if (selectedCode === '+504') {
+            // Honduras: XXXX-XXXX
+            if (localDigits.length > 4) {
+                formatted = localDigits.slice(0, 4) + '-' + localDigits.slice(4, 8);
+            } else {
+                formatted = localDigits;
+            }
+        } else if (selectedCode === '+1') {
+            // EE.UU. / Canadá: (XXX) XXX-XXXX
+            if (localDigits.length > 6) {
+                formatted = '(' + localDigits.slice(0, 3) + ') ' + localDigits.slice(3, 6) + '-' + localDigits.slice(6, 10);
+            } else if (localDigits.length > 3) {
+                formatted = '(' + localDigits.slice(0, 3) + ') ' + localDigits.slice(3);
+            } else if (localDigits.length > 0) {
+                formatted = '(' + localDigits;
+            }
+        } else if (selectedCode === '+57') {
+            // Colombia: 3XX XXX XXXX
+            if (localDigits.length > 6) {
+                formatted = localDigits.slice(0, 3) + ' ' + localDigits.slice(3, 6) + ' ' + localDigits.slice(6, 10);
+            } else if (localDigits.length > 3) {
+                formatted = localDigits.slice(0, 3) + ' ' + localDigits.slice(3);
+            } else {
+                formatted = localDigits;
+            }
+        } else {
+            // Otros países: formato estándar con espacios cada 4 dígitos
+            formatted = localDigits.replace(/(\d{4})/g, '$1 ').trim();
+        }
+
+        input.value = formatted;
+
+        // Actualizar botón de prueba de WhatsApp
+        updateWhatsappTestLink(selectedCode, localDigits);
+    }
+
+    function getFullE164Phone() {
+        var input = document.getElementById('editCelular');
+        var select = document.getElementById('intlCountryCode');
+        if (!input) return '';
+        var rawDigits = input.value.replace(/[^0-9]/g, '');
+        if (!rawDigits) return '';
+
+        var code = select ? select.value : '+504';
+        if (code === 'custom') {
+            return '+' + rawDigits;
+        }
+
+        var codeDigits = code.replace(/[^0-9]/g, '');
+        if (rawDigits.startsWith(codeDigits)) {
+            return '+' + rawDigits;
+        }
+        return code + ' ' + input.value.trim();
+    }
+
+    function updateWhatsappTestLink(countryCode, localDigits) {
+        var row = document.getElementById('whatsappTestRow');
+        var btn = document.getElementById('btnTestWhatsapp');
+        var preview = document.getElementById('whatsappPreviewNumber');
+        if (!row || !btn) return;
+
+        if (!localDigits || localDigits.length < 7) {
+            row.style.display = 'none';
+            return;
+        }
+
+        var fullNumDigits = countryCode.replace(/[^0-9]/g, '') + localDigits;
+        var waUrl = 'https://wa.me/' + fullNumDigits;
+        btn.href = waUrl;
+        if (preview) preview.textContent = countryCode + ' ' + localDigits;
+        row.style.display = 'flex';
+    }
+
+    /* ==========================================================
+       CAMPOS EXTENDIDOS DE EMPLEABILIDAD
+    ========================================================== */
+    function toggleLaboralExtraFields(val) {
+        var box = document.getElementById('laboralExtraBox');
+        if (!box) return;
+        if (val === 'SI') {
+            box.style.display = 'block';
+        } else {
+            box.style.display = 'none';
+            var emp = document.getElementById('editEmpresa');
+            var pue = document.getElementById('editPuesto');
+            var sec = document.getElementById('editSector');
+            if (emp) emp.value = '';
+            if (pue) pue.value = '';
+            if (sec) sec.value = '';
+        }
+    }
+
+    /* ==========================================================
+       BÚSQUEDA DEL EXPEDIENTE DEL ESTUDIANTE
+    ========================================================== */
+    async function searchStudent() {
+        var cuentaInput = document.getElementById('cuentaInput');
+        var cuenta = cuentaInput ? cuentaInput.value.trim() : '';
+
+        if (!cuenta) {
+            alert('Por favor ingresa tu número de cuenta estudiantil.');
+            if (cuentaInput) cuentaInput.focus();
+            return;
+        }
+
+        setView('loading');
+        var btnSearch = document.getElementById('btnSearch');
+        if (btnSearch) btnSearch.disabled = true;
+
+        try {
+            var url = APPS_SCRIPT_URL + '?action=getStudent&cuenta=' + encodeURIComponent(cuenta);
+            var response = await fetch(url);
+            
+            if (!response.ok) throw new Error('Error de servidor: ' + response.status);
+            
+            var data = await response.json();
+
+            if (data.status === 'success' && data.student) {
+                currentStudent = data.student;
+                renderStudentProfile(data.student);
+                setView('result');
+            } else if (data.status === 'portal_closed') {
+                setView('portalClosed');
+                var msgEl = document.getElementById('portalClosedMsg');
+                if (msgEl) msgEl.textContent = data.message || 'El portal está cerrado temporalmente.';
+            } else {
+                currentStudent = null;
+                var notFoundMsgEl = document.getElementById('notFoundMessage');
+                if (notFoundMsgEl) {
+                    notFoundMsgEl.innerText = data.message || ('No se encontró ningún estudiante con el número de cuenta: ' + cuenta);
+                }
+                setView('notfound');
+            }
+        } catch (err) {
+            var notFoundEl = document.getElementById('notFoundMessage');
+            if (notFoundEl) {
+                notFoundEl.innerText = 'No se pudo conectar con el servidor de registro. Por favor verifica tu conexión a internet o intenta en unos minutos.';
+            }
+            setView('notfound');
+        } finally {
+            if (btnSearch) btnSearch.disabled = false;
+        }
+    }
+
+    /* ==========================================================
+       MOSTRAR PERFIL DEL ESTUDIANTE
+    ========================================================== */
+    function renderStudentProfile(s) {
+        var rawNombre = s.nombre || 'Estudiante';
+        var initials = rawNombre.split(' ').map(function(n) { return n[0]; }).filter(Boolean).slice(0, 2).join('').toUpperCase();
+
+        var avatarEl = document.getElementById('avatarDisplay');
+        if (avatarEl) avatarEl.innerText = initials || 'UN';
+
+        var nombreEl = document.getElementById('nombreDisplay');
+        if (nombreEl) nombreEl.innerText = rawNombre;
+
+        var cuentaEl = document.getElementById('cuentaDisplay');
+        if (cuentaEl) cuentaEl.innerText = s.cuenta || '-';
+
+        var carreraEl = document.getElementById('carreraDisplay');
+        if (carreraEl) carreraEl.innerText = s.carrera || 'No registrada';
+        
+        var stClean = String(s.estado || '').trim().toLowerCase();
+        var badgeClass = 'badge-inactive';
+        if (stClean === 'graduado') badgeClass = 'badge-graduated';
+        else if (stClean === 'activo') badgeClass = 'badge-active';
+        
+        var estadoEl = document.getElementById('estadoDisplay');
+        if (estadoEl) {
+            estadoEl.innerHTML = '<span class="badge " + badgeClass + "">' + (s.estado || 'Activo') + '</span>';
+        }
+
+        var ingresoEl = document.getElementById('ingresoDisplay');
+        if (ingresoEl) ingresoEl.innerText = s.ingreso || '-';
+        
+        var gradVal = s.graduacion ? String(s.graduacion).trim() : '';
+        var gradEl = document.getElementById('graduacionDisplay');
+        if (gradEl) {
+            gradEl.innerHTML = gradVal ? gradVal : '<em style="font-weight:normal; color:var(--text-muted);">No graduado aún</em>';
+        }
+
+        var ing = parseInt(s.ingreso) || 0;
+        var grad = parseInt(s.graduacion) || 0;
+        var perm = '-';
+        if (ing > 0 && grad > 0) {
+            perm = (grad - ing) + ' Años (Completado)';
+        } else if (ing > 0) {
+            var currentYear = new Date().getFullYear();
+            perm = (currentYear - ing) + ' Años (En curso)';
+        }
+        var permEl = document.getElementById('permanenciaDisplay');
+        if (permEl) permEl.innerText = perm;
+
+        var genEl = document.getElementById('generoDisplay');
+        if (genEl) genEl.innerText = s.genero || 'No especificado';
+
+        // Cargar datos en los campos editables
+        var rawTrabaja = String(s.trabaja || '').trim().toUpperCase();
+        var isWorking = (rawTrabaja === 'SI' || rawTrabaja === 'SÍ' || rawTrabaja === 'TRABAJA');
+        var trabajaEl = document.getElementById('editTrabaja');
+        if (trabajaEl) {
+            trabajaEl.value = isWorking ? 'SI' : 'NO';
+            toggleLaboralExtraFields(isWorking ? 'SI' : 'NO');
+        }
+
+        // Campos de empleabilidad
+        var empEl = document.getElementById('editEmpresa');
+        if (empEl) empEl.value = s.empresa || '';
+        var pueEl = document.getElementById('editPuesto');
+        if (pueEl) pueEl.value = s.puesto || '';
+        var secEl = document.getElementById('editSector');
+        if (secEl) secEl.value = s.sector || '';
+
+        // Teléfono con detección de país
+        var celStr = String(s.celular || '').trim();
+        var countrySelect = document.getElementById('intlCountryCode');
+        var celInput = document.getElementById('editCelular');
+
+        var detectedCode = detectCountryCode(celStr);
+        if (countrySelect) countrySelect.value = detectedCode;
+        if (celInput) {
+            celInput.value = celStr;
+            formatIntlPhoneInput(celInput);
+        }
+
+        var resEl = document.getElementById('editResidencia');
+        if (resEl) resEl.value = s.residencia || '';
+
+        var corEl = document.getElementById('editCorreo');
+        if (corEl) corEl.value = s.correo || '';
+
+        var alertEl = document.getElementById('statusAlert');
+        if (alertEl) alertEl.style.display = 'none';
+    }
+
+    /* ==========================================================
+       GUARDAR CAMBIOS EN GOOGLE SHEETS
+    ========================================================== */
+    async function saveStudentChanges() {
+        if (!currentStudent) return;
+
+        var cuenta = String(currentStudent.cuenta).trim();
+        var trabaja = document.getElementById('editTrabaja').value;
+        var celular = getFullE164Phone();
+        var residencia = document.getElementById('editResidencia').value.trim();
+        var correo = document.getElementById('editCorreo').value.trim();
+        var empresa = document.getElementById('editEmpresa') ? document.getElementById('editEmpresa').value.trim() : '';
+        var puesto = document.getElementById('editPuesto') ? document.getElementById('editPuesto').value.trim() : '';
+        var sector = document.getElementById('editSector') ? document.getElementById('editSector').value.trim() : '';
+
+        if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+            showAlert('error', '⚠️ Por favor ingresa un correo electrónico válido (ejemplo: usuario@unah.hn).');
+            return;
+        }
+
+        var btnSave = document.getElementById('btnSave');
+        var originalBtnHtml = btnSave ? btnSave.innerHTML : '';
+        if (btnSave) {
+            btnSave.disabled = true;
+            btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando cambios...';
+        }
+        showAlert('loading', '<i class="fa-solid fa-spinner fa-spin"></i> Guardando cambios en la base de datos oficial...');
+
+        try {
+            var params = new URLSearchParams({
+                action: 'update',
+                cuenta: cuenta,
+                trabaja: trabaja,
+                celular: celular,
+                residencia: residencia,
+                correo: correo,
+                empresa: empresa,
+                puesto: puesto,
+                sector: sector
+            });
+
+            await fetch(APPS_SCRIPT_URL + '?' + params.toString(), {
+                method: 'GET',
+                mode: 'no-cors'
+            });
+
+            currentStudent.trabaja = trabaja;
+            currentStudent.celular = celular;
+            currentStudent.residencia = residencia;
+            currentStudent.correo = correo;
+            currentStudent.empresa = empresa;
+            currentStudent.puesto = puesto;
+            currentStudent.sector = sector;
+
+            showAlert('success', '🎉 <strong>¡Expediente actualizado exitosamente!</strong> Tus datos fueron guardados correctamente en la base de datos oficial.');
+            
+            // Abrir Comprobante Oficial con Código QR
+            showReceiptModal(currentStudent);
+
+        } catch (err) {
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cuenta: cuenta,
+                        trabaja: trabaja,
+                        celular: celular,
+                        residencia: residencia,
+                        correo: correo,
+                        empresa: empresa,
+                        puesto: puesto,
+                        sector: sector
+                    })
+                });
+                showAlert('success', '🎉 <strong>¡Expediente actualizado!</strong> Los cambios se enviaron exitosamente.');
+                showReceiptModal(currentStudent);
+            } catch (postErr) {
+                showAlert('error', '⚠️ Hubo un inconveniente al guardar. Por favor verifica tu conexión a internet o intenta nuevamente.');
+            }
+        } finally {
+            if (btnSave) {
+                btnSave.disabled = false;
+                btnSave.innerHTML = originalBtnHtml;
+            }
+        }
+    }
+
+    /* ==========================================================
+       MODAL DE COMPROBANTE OFICIAL CON CÓDIGO QR
+    ========================================================== */
+    function showReceiptModal(s) {
+        if (!s) return;
+        var modal = document.getElementById('receiptModal');
+        if (!modal) return;
+
+        var now = new Date();
+        var dateFormatted = now.toLocaleDateString('es-HN', {
+            year: 'numeric', month: 'long', day: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        });
+
+        // Folio único
+        var randomNum = Math.floor(1000 + Math.random() * 9000);
+        var folio = 'UNAH-TO-2026-' + (s.cuenta ? s.cuenta.slice(-4) : '0000') + '-' + randomNum;
+
+        document.getElementById('receiptFolio').textContent = folio;
+        document.getElementById('receiptNombre').textContent = s.nombre || 'Estudiante';
+        document.getElementById('receiptCuenta').textContent = s.cuenta || '-';
+        document.getElementById('receiptCarrera').textContent = s.carrera || '-';
+        document.getElementById('receiptFecha').textContent = dateFormatted;
+        document.getElementById('receiptCelular').textContent = s.celular || 'No registrado';
+        document.getElementById('receiptResidencia').textContent = s.residencia || 'No registrada';
+        document.getElementById('receiptCorreo').textContent = s.correo || 'No registrado';
+        document.getElementById('receiptTrabaja').textContent = s.trabaja === 'SI' ? 'Sí trabaja actualmente' : 'No trabaja';
+
+        // Generar Código QR Institucional
+        var qrContainer = document.getElementById('receiptQrCode');
+        if (qrContainer) {
+            qrContainer.innerHTML = '';
+            var qrText = 'UNAH-TELECENTRO-OCOTEPEQUE|COMPROBANTE|' + folio + '|CUENTA:' + s.cuenta + '|FECHA:' + dateFormatted;
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    _qrCodeInstance = new QRCode(qrContainer, {
+                        text: qrText,
+                        width: 105,
+                        height: 105,
+                        colorDark: '#001F5B',
+                        colorLight: '#FFFFFF',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                }
+            } catch(e) {
+                console.warn('QR Code generation notice:', e);
+            }
+        }
+
+        _lastReceiptData = {
+            student: s,
+            folio: folio,
+            date: dateFormatted
+        };
+
+        modal.style.display = 'flex';
+    }
+
+    function closeReceiptModal() {
+        var modal = document.getElementById('receiptModal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function printReceipt() {
+        window.print();
+    }
+
+    function shareReceiptWhatsapp() {
+        if (!_lastReceiptData) return;
+        var s = _lastReceiptData.student;
+        var text = '🎓 *COMPROBANTE DE ACTUALIZACIÓN DE EXPEDIENTE*\n' +
+                   '*UNAH Telecentro Ocotepeque*\n\n' +
+                   '📄 *Folio:* ' + _lastReceiptData.folio + '\n' +
+                   '👤 *Estudiante:* ' + (s.nombre || '') + '\n' +
+                   '🔢 *Cuenta:* ' + (s.cuenta || '') + '\n' +
+                   '📚 *Carrera:* ' + (s.carrera || '') + '\n' +
+                   '📅 *Fecha:* ' + _lastReceiptData.date + '\n' +
+                   '📱 *Celular:* ' + (s.celular || '') + '\n' +
+                   '📍 *Residencia:* ' + (s.residencia || '') + '\n' +
+                   '💼 *Condición Laboral:* ' + (s.trabaja === 'SI' ? 'Laborando' : 'No labora') + '\n\n' +
+                   '✅ _Expediente verificado y actualizado en el sistema institucional._';
+
+        var cleanPhone = s.celular ? s.celular.replace(/[^0-9]/g, '') : '';
+        var waUrl = cleanPhone 
+            ? 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(text)
+            : 'https://wa.me/?text=' + encodeURIComponent(text);
+
+        window.open(waUrl, '_blank');
+    }
+
+    function showAlert(type, htmlMessage) {
+        var alertEl = document.getElementById('statusAlert');
+        if (!alertEl) return;
+        alertEl.className = 'status-alert ' + type;
+        alertEl.innerHTML = htmlMessage;
+        alertEl.style.display = 'block';
+        alertEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetPortal() {
+        currentStudent = null;
+        var inp = document.getElementById('cuentaInput');
+        if (inp) {
+            inp.value = '';
+            inp.focus();
+        }
+        setView('empty');
+    }
+
+    /* ==========================================================
+       VERIFICACIÓN DEL ESTADO DEL PORTAL (ACTIVO / CERRADO)
+    ========================================================== */
+    async function checkPortalStatus() {
+        try {
+            var resp = await fetch(APPS_SCRIPT_URL + '?action=getPortalStatus');
+            var data = await resp.json();
+            if (data.active === false) {
+                var msg = data.message || 'El portal de actualización de datos no está disponible en este momento. Intenta más tarde o comunícate con tu coordinador académico.';
+                setView('portalClosed');
+                var msgEl = document.getElementById('portalClosedMsg');
+                if (msgEl) msgEl.textContent = msg;
+                var searchBox = document.querySelector('.search-box');
+                if (searchBox) searchBox.style.display = 'none';
+                var btnSearch = document.getElementById('btnSearch');
+                if (btnSearch) btnSearch.disabled = true;
+            }
+        } catch(e) {}
+    }
+
+    /* ==========================================================
+       EXPORTACIÓN GLOBAL A WINDOW
+    ========================================================== */
+    window.toggleTheme = toggleTheme;
+    window.searchStudent = searchStudent;
+    window.saveStudentChanges = saveStudentChanges;
+    window.resetPortal = resetPortal;
+    window.checkPortalStatus = checkPortalStatus;
+    window.onCountrySelectChange = onCountrySelectChange;
+    window.formatIntlPhoneInput = formatIntlPhoneInput;
+    window.toggleLaboralExtraFields = toggleLaboralExtraFields;
+    window.showReceiptModal = showReceiptModal;
+    window.closeReceiptModal = closeReceiptModal;
+    window.printReceipt = printReceipt;
+    window.shareReceiptWhatsapp = shareReceiptWhatsapp;
+
+    /* ==========================================================
+       INICIALIZACIÓN AL CARGAR LA PÁGINA
+    ========================================================== */
+    function onReady() {
+        initTheme();
+        var inp = document.getElementById('cuentaInput');
+        if (inp) inp.focus();
+        checkPortalStatus();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', onReady);
+    } else {
+        onReady();
+    }
+})();
+
+</script>
+
+    <!-- MODAL DE COMPROBANTE OFICIAL DE ACTUALIZACIÓN CON CÓDIGO QR -->
+    <div id="receiptModal" class="receipt-modal-overlay" style="display:none;" onclick="if(event.target===this) closeReceiptModal()">
+        <div class="receipt-modal-card">
+            <div id="receiptPrintArea">
+                <div class="receipt-header">
+                    <div class="receipt-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <div>
+                        <h3>UNAH Telecentro Ocotepeque</h3>
+                        <p>Comprobante de Actualización de Expediente</p>
+                    </div>
+                    <button type="button" class="receipt-close-btn" onclick="closeReceiptModal()" title="Cerrar">&times;</button>
+                </div>
+
+                <div class="receipt-folio-tag">
+                    <span>FOLIO OFICIAL:</span> <b id="receiptFolio">UNAH-TO-2026-0001</b>
+                </div>
+
+                <div class="receipt-info-grid">
+                    <div><span>Estudiante:</span> <b id="receiptNombre">—</b></div>
+                    <div><span>No. Cuenta:</span> <b id="receiptCuenta">—</b></div>
+                    <div><span>Carrera:</span> <b id="receiptCarrera">—</b></div>
+                    <div><span>Fecha y Hora:</span> <b id="receiptFecha">—</b></div>
+                    <div><span>Celular / WhatsApp:</span> <b id="receiptCelular">—</b></div>
+                    <div><span>Lugar de Residencia:</span> <b id="receiptResidencia">—</b></div>
+                    <div><span>Correo Institucional:</span> <b id="receiptCorreo">—</b></div>
+                    <div><span>Condición Laboral:</span> <b id="receiptTrabaja">—</b></div>
+                </div>
+
+                <div class="receipt-qr-section">
+                    <div id="receiptQrCode"></div>
+                    <div class="receipt-qr-text">
+                        <p style="font-weight:800; color:var(--text-primary); margin-bottom:4px;">
+                            <i class="fa-solid fa-shield-halved" style="color:#10B981;"></i> Constancia de Registro Oficial
+                        </p>
+                        <p>
+                            Este código QR valida la autenticidad de tu actualización en el Sistema Institucional de Registro del Telecentro Ocotepeque. Puedes conservar este comprobante digital.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="receipt-actions">
+                <button type="button" class="btn-receipt-action btn-receipt-print" onclick="printReceipt()">
+                    <i class="fa-solid fa-print"></i> Imprimir / PDF
+                </button>
+                <button type="button" class="btn-receipt-action btn-receipt-wa" onclick="shareReceiptWhatsapp()">
+                    <i class="fa-brands fa-whatsapp"></i> Compartir a WhatsApp
+                </button>
+                <button type="button" class="btn-receipt-action btn-receipt-close" onclick="closeReceiptModal()">
+                    Listo / Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

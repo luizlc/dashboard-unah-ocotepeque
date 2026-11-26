@@ -1,0 +1,6 @@
+# Local Netlify folder & temp files
+.netlify
+scratch/
+test.txt
+*.xlsx
+__pycache__/

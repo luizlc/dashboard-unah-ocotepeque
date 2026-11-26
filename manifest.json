@@ -1,0 +1,28 @@
+{
+  "name": "Dashboard UNAH Telecentro Ocotepeque",
+  "short_name": "Dashboard UNAH",
+  "description": "Dashboard de Registro Estudiantil - UNAH Telecentro Ocotepeque",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#001F5B",
+  "theme_color": "#001F5B",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "productivity"],
+  "lang": "es",
+  "dir": "ltr"
+}

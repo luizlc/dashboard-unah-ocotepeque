@@ -1,6 +1,13 @@
-# Local Netlify folder & temp files
+# Local Netlify folder, temp files & sensitive source/data (kept local only)
 .netlify
 scratch/
 test.txt
 *.xlsx
 __pycache__/
+data.json
+data.js
+google_apps_script.js
+generate_siete_html.py
+build_dashboard.py
+reconcile_matricula.py
+sync_data.py

@@ -1,11 +1,10 @@
 // Service Worker - Dashboard UNAH Telecentro Ocotepeque
-const CACHE_NAME = 'dashboard-unah-v34';
+const CACHE_NAME = 'dashboard-unah-v35';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './estudiantes.html',
   './admin.html',
-  './data.json',
   './icon-512.png',
   './logo-telecentro.png',
   './manifest.json',

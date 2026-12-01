@@ -6933,11 +6933,75 @@ function cleanCuentaString(c) {
   return String(c || '').replace(/[^0-9]/g, '').trim();
 }
 
+function parseCsvRowsRobust(text) {
+  const rows = [];
+  let row = [];
+  let val = '';
+  let inQuotes = false;
+  const firstLine = (text.split(/\r?\n/)[0] || '');
+  const commaCount = (firstLine.match(/,/g) || []).length;
+  const semiCount = (firstLine.match(/;/g) || []).length;
+  const sep = semiCount > commaCount ? ';' : ',';
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        val += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        val += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === sep) {
+        row.push(val);
+        val = '';
+      } else if (ch === '\r' && next === '\n') {
+        row.push(val);
+        rows.push(row);
+        row = [];
+        val = '';
+        i++;
+      } else if (ch === '\n' || ch === '\r') {
+        row.push(val);
+        rows.push(row);
+        row = [];
+        val = '';
+      } else {
+        val += ch;
+      }
+    }
+  }
+  if (val.length > 0 || row.length > 0) {
+    row.push(val);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function parseHtmlTableToRows(htmlText) {
+  const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+  const rows = [];
+  doc.querySelectorAll('table tr').forEach(tr => {
+    const cells = [];
+    tr.querySelectorAll('th, td').forEach(td => {
+      cells.push((td.textContent || '').trim());
+    });
+    if (cells.length) rows.push(cells);
+  });
+  return rows;
+}
+
 function handleReconcileFileSelect(file) {
   if (!file) return;
   const ext = file.name.split('.').pop().toLowerCase();
   if (!['xlsx', 'xls', 'csv'].includes(ext)) {
-    showToast('Por favor selecciona un archivo .xlsx, .xls o .csv válido');
+    showToast('Por favor selecciona un archivo .xlsx, .xls o .csv válido', 'error');
     return;
   }
 
@@ -6947,48 +7011,95 @@ function handleReconcileFileSelect(file) {
   reader.onload = function(e) {
     try {
       const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: 'array' });
-      const firstSheetName = workbook.SheetNames[0];
-      const sheet = workbook.Sheets[firstSheetName];
-      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+      let rows = [];
+
+      const decodeText = () => {
+        let txt = new TextDecoder('utf-8').decode(data);
+        if (txt.includes('\uFFFD')) {
+          try { txt = new TextDecoder('windows-1252').decode(data); } catch (_) {}
+        }
+        return txt.replace(/^\uFEFF/, '');
+      };
+
+      if (ext === 'csv') {
+        rows = parseCsvRowsRobust(decodeText());
+      } else {
+        let parsedWithXlsx = false;
+        if (typeof XLSX !== 'undefined') {
+          try {
+            const workbook = XLSX.read(data, { type: 'array' });
+            if (workbook && workbook.SheetNames && workbook.SheetNames.length > 0) {
+              const sheet = workbook.Sheets[workbook.SheetNames[0]];
+              rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+              parsedWithXlsx = Array.isArray(rows) && rows.length > 0;
+            }
+          } catch (xlsxErr) {
+            console.warn('XLSX binary read fallback:', xlsxErr);
+          }
+        }
+        if (!parsedWithXlsx) {
+          const textFallback = decodeText();
+          if (/<table[\s>]/i.test(textFallback)) {
+            rows = parseHtmlTableToRows(textFallback);
+          } else if (typeof XLSX !== 'undefined') {
+            const wb2 = XLSX.read(textFallback, { type: 'string' });
+            const sh2 = wb2.Sheets[wb2.SheetNames[0]];
+            rows = XLSX.utils.sheet_to_json(sh2, { header: 1, defval: '' });
+          } else {
+            rows = parseCsvRowsRobust(textFallback);
+          }
+        }
+      }
 
       if (!rows || rows.length < 2) {
-        showToast('El archivo no contiene suficientes filas de datos');
+        showToast('El archivo no contiene suficientes filas de datos', 'error');
         return;
       }
 
-      // Buscar fila de encabezados
+      // Buscar fila de encabezados (hasta las primeras 50 filas)
       let headerRowIndex = 0;
       let idxCuenta = -1;
       let idxNombre = -1;
       let idxCarrera = -1;
+      let idxCentro = -1;
+      let idxCelular = -1;
+      let idxCorreo = -1;
+      let idxResidencia = -1;
 
-      for (let r = 0; r < Math.min(10, rows.length); r++) {
+      for (let r = 0; r < Math.min(50, rows.length); r++) {
         const row = rows[r];
         if (!Array.isArray(row)) continue;
         const normHeaders = row.map(normalizeHeaderName);
+        let tempCuenta = -1;
         for (let i = 0; i < normHeaders.length; i++) {
           const h = normHeaders[i];
           if (h.includes('cuenta') || h.includes('codigo') || h === 'no.' || h === 'cta') {
-            idxCuenta = i;
-            headerRowIndex = r;
+            tempCuenta = i;
           }
-          if (h.includes('nombre') || h.includes('alumno') || h.includes('estudiante')) {
-            idxNombre = i;
+          if (h.includes('nombre') || h.includes('alumno') || h.includes('estudiante')) idxNombre = i;
+          if (h.includes('carrera') || h.includes('programa')) idxCarrera = i;
+          if (h === 'centro' || h.includes('telecentro')) idxCentro = i;
+          if (h.includes('movil') || h.includes('celular') || h.includes('telefono')) {
+            if (idxCelular === -1 || h.includes('movil') || h.includes('celular')) idxCelular = i;
           }
-          if (h.includes('carrera') || h.includes('programa')) {
-            idxCarrera = i;
+          if (h.includes('emailpersonal') || h.includes('correo') || h.includes('email')) {
+            if (idxCorreo === -1 || h.includes('personal')) idxCorreo = i;
           }
+          if (h.includes('direccion') || h.includes('residencia')) idxResidencia = i;
         }
-        if (idxCuenta !== -1) break;
+        if (tempCuenta !== -1) {
+          idxCuenta = tempCuenta;
+          headerRowIndex = r;
+          break;
+        }
       }
 
       if (idxCuenta === -1) {
         idxCuenta = 0; // fallback a primera columna
       }
 
-      const enrolledSet = new Set();
-      const fileStudents = [];
+      const rawParsedStudents = [];
+      let hasOcotepequeCenter = false;
 
       for (let r = headerRowIndex + 1; r < rows.length; r++) {
         const row = rows[r];
@@ -6996,28 +7107,43 @@ function handleReconcileFileSelect(file) {
         const rawCuenta = cleanCuentaString(row[idxCuenta]);
         if (!rawCuenta || rawCuenta.length < 6) continue;
 
-        enrolledSet.add(rawCuenta);
-        fileStudents.push({
+        const centroVal = idxCentro !== -1 && row[idxCentro] ? String(row[idxCentro]).trim() : '';
+        if (centroVal.toUpperCase().includes('OCOTEPEQUE')) hasOcotepequeCenter = true;
+
+        rawParsedStudents.push({
           cuenta: rawCuenta,
+          centro: centroVal,
           nombre: idxNombre !== -1 && row[idxNombre] ? String(row[idxNombre]).trim() : '',
-          carrera: idxCarrera !== -1 && row[idxCarrera] ? String(row[idxCarrera]).trim() : ''
+          carrera: idxCarrera !== -1 && row[idxCarrera] ? String(row[idxCarrera]).trim() : '',
+          celular: idxCelular !== -1 && row[idxCelular] ? String(row[idxCelular]).trim() : '',
+          correo: idxCorreo !== -1 && row[idxCorreo] ? String(row[idxCorreo]).trim() : '',
+          residencia: idxResidencia !== -1 && row[idxResidencia] ? String(row[idxResidencia]).trim() : ''
         });
       }
 
+      // Si el archivo trae columna Centro con varios centros y existe OCOTEPEQUE, filtrar a Ocotepeque
+      const finalFileStudents = hasOcotepequeCenter
+        ? rawParsedStudents.filter(s => s.centro.toUpperCase().includes('OCOTEPEQUE'))
+        : rawParsedStudents;
+
+      const enrolledSet = new Set(finalFileStudents.map(s => s.cuenta));
+
       if (enrolledSet.size === 0) {
-        showToast('No se encontraron números de cuenta válidos en el archivo');
+        showToast('No se encontraron números de cuenta válidos en el archivo', 'error');
         return;
       }
 
       reconcileState.enrolledCuentas = Array.from(enrolledSet);
-      reconcileState.fileStudents = fileStudents;
+      reconcileState.fileStudents = finalFileStudents;
+      reconcileState.totalInFileBeforeCenterFilter = rawParsedStudents.length;
+      reconcileState.filteredByOcotepeque = hasOcotepequeCenter;
 
       // Calcular diferencias con las 4 reglas
       processReconciliationLogic();
 
     } catch (err) {
       console.error('Error al procesar archivo de matrícula:', err);
-      showToast('Error al leer el archivo. Verifica el formato Excel.');
+      showToast('Error al leer el archivo: ' + (err && err.message ? err.message : 'Verifica el formato Excel/CSV.'), 'error');
     }
   };
 
@@ -7115,7 +7241,10 @@ function processReconciliationLogic() {
   document.getElementById('reconcilePreviewScreen').style.display = 'block';
 
   document.getElementById('recFileNameLabel').textContent = reconcileState.file.name;
-  document.getElementById('recFileStatsLabel').textContent = `${reconcileState.enrolledCuentas.length} cuentas de matrícula encontradas en el archivo`;
+  const centerNote = reconcileState.filteredByOcotepeque
+    ? ` (solo Telecentro Ocotepeque, filtradas de ${reconcileState.totalInFileBeforeCenterFilter} registros totales)`
+    : '';
+  document.getElementById('recFileStatsLabel').textContent = `${reconcileState.enrolledCuentas.length} cuentas de matrícula encontradas${centerNote}`;
 
   document.getElementById('recKpiContinuing').textContent = continuingCount;
   document.getElementById('recKpiInactive').textContent = inactiveCount;

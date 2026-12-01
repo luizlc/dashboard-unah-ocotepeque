@@ -2685,6 +2685,163 @@ input, textarea, select {
   user-select: text !important;
 }
 
+/* ══════════════ MEJORAS CSS MODERNAS (GLASSMORPHISM, STICKY TABLES, SKELETON, PRINT) ══════════════ */
+.kpi-tile {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+}
+.kpi-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top right, rgba(255, 179, 0, 0.12), transparent 58%);
+  pointer-events: none;
+}
+.kpi-tile:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 179, 0, 0.55);
+  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 179, 0, 0.2);
+}
+body.light-mode .kpi-tile {
+  box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.12);
+}
+body.light-mode .kpi-tile:hover {
+  box-shadow: 0 14px 28px -10px rgba(0, 31, 91, 0.18);
+}
+
+.kpi-big-number {
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-variant-numeric: tabular-nums;
+}
+.section-header h1 {
+  font-size: clamp(18px, 1.8vw, 24px);
+}
+
+.software-card {
+  box-shadow: 0 8px 26px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+body.light-mode .software-card {
+  box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08);
+}
+
+/* Brillo deslizante en botones primarios */
+.btn-core.primary {
+  position: relative;
+  overflow: hidden;
+}
+.btn-core.primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -110%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transition: left 0.5s ease;
+  pointer-events: none;
+}
+.btn-core.primary:hover::after {
+  left: 140%;
+}
+
+/* Micro-interacción en chips de regiones */
+.legend-item-chip {
+  transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.legend-item-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 179, 0, 0.55);
+}
+
+/* Encabezado fijo y hover fluido en tablas */
+.system-table thead th,
+.data-table-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(11, 25, 61, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+body.light-mode .system-table thead th,
+body.light-mode .data-table-grid thead th {
+  background: rgba(241, 245, 249, 0.95);
+  color: #0F172A;
+}
+.data-table-grid td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.system-table tbody tr,
+.data-table-grid tbody tr {
+  transition: background-color 0.16s ease;
+}
+.system-table tbody tr:hover,
+.data-table-grid tbody tr:hover {
+  background-color: rgba(255, 179, 0, 0.08);
+}
+
+/* Scrollbars estilizados */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 179, 0, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 179, 0, 0.65);
+}
+
+/* Skeleton shimmer animado */
+@keyframes skeletonShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-shimmer {
+  display: inline-block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(255,179,0,0.22) 50%, rgba(148,163,184,0.12) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s infinite linear;
+}
+
+/* Modo Impresión limpio */
+@media print {
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+  .sidebar, .topbar-nav, .bottom-statusbar, .pin-lock-overlay,
+  .btn-core, .mobile-menu-btn, .sidebar-backdrop {
+    display: none !important;
+  }
+  .main-viewport, .content-body {
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+  .software-card, .kpi-tile {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
+
 </style>
 </head>
 <body oncontextmenu="return false;" ondragstart="return false;">
@@ -7573,7 +7730,7 @@ async function loadAuditLogTable(force = false) {
     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--text-muted)">Conecta Google Apps Script para consultar la bitácora.</td></tr>';
     return;
   }
-  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--gold)"><i class="fa-solid fa-spinner fa-spin"></i> Consultando bitácora de auditoría…</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="7" style="padding:14px"><div style="display:flex;flex-direction:column;gap:8px"><span class="skeleton-shimmer" style="height:14px;width:100%"></span><span class="skeleton-shimmer" style="height:14px;width:85%"></span><span class="skeleton-shimmer" style="height:14px;width:70%"></span></div></td></tr>';
   try {
     const url = `${endpoint}?action=getAuditLog&adminToken=${encodeURIComponent(getAdminToken())}&t=${Date.now()}`;
     const res = await fetch(url);

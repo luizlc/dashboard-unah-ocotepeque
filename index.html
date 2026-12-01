@@ -4788,6 +4788,15 @@ function applyFiltersToTable() {
       if (contactQ === 'has_email' && !hasEmail) return false;
       if (contactQ === 'unmapped' && resolveStudentLocation(s.residencia || s.municipio || '')) return false;
     }
+    if (activeDepartmentFilter) {
+      const loc = resolveStudentLocation(s.residencia || s.municipio || '');
+      const region = loc ? loc.region : '';
+      if (region.toLowerCase() !== activeDepartmentFilter.toLowerCase()) return false;
+    }
+    if (activeMunicipalityFilter) {
+      const loc = resolveStudentLocation(s.residencia || s.municipio || '');
+      if (!loc || loc.id !== activeMunicipalityFilter) return false;
+    }
     return true;
   });
 
@@ -6037,10 +6046,11 @@ function focusDepartmentOnMap(deptName) {
         }
     }
 
-    // Filtrar Dashboard completo (gráficos y KPIs) por este departamento
+    // Filtrar Dashboard completo (gráficos, KPIs y tabla de estudiantes) por este departamento
+    activeMunicipalityFilter = '';
     activeDepartmentFilter = deptName;
     applyDashboardFilters();
-    showToast(`Mostrando estadísticas y gráficos de: ${deptName}`);
+    showToast(`Mostrando estadísticas, gráficos y tabla de: ${deptName}`);
 }
 
 function resetAllMapFilters() {
@@ -6081,14 +6091,8 @@ function resetAllMapFilters() {
 
 function filterByDepartmentKey(deptName) {
     focusDepartmentOnMap(deptName);
-    const searchInput = getEl('studentTableSearchInput');
-    if (searchInput) {
-        searchInput.value = deptName;
-    }
-    applyFiltersToTable();
     const navBtn = document.querySelector('.nav-btn[data-view="estudiantes"]');
     if (navBtn) navigateTo(navBtn);
-    showToast(`Filtrando estudiantes del departamento: ${deptName}`);
 }
 
 function filterDashboardByLocationKey(locationId) {
@@ -6296,11 +6300,12 @@ function updateMapMarkers() {
 
         sortedRegions.forEach(([rName, rCount]) => {
             const rColor = REGION_COLORS[rName] || '#94A3B8';
+            const isSel = activeDepartmentFilter && activeDepartmentFilter.toLowerCase() === rName.toLowerCase();
             legendHtml += `
-                <span class="legend-item-chip" style="cursor:pointer;" onclick="focusDepartmentOnMap('${rName}')" ondblclick="filterByDepartmentKey('${rName}')" title="Clic: Enfocar departamento en mapa | Doble clic: Filtrar tabla de estudiantes de ${rName}">
+                <span class="legend-item-chip" style="cursor:pointer;${isSel ? 'border-color:var(--gold);background:rgba(255,179,0,0.16);' : ''}" onclick="focusDepartmentOnMap('${rName}')" title="Clic: Filtrar mapa, gráficos y tabla por ${rName}">
                     <span class="legend-color-dot" style="background:${rColor}; box-shadow:0 0 6px ${rColor};"></span>
                     <b>${rName}</b> (${rCount})
-                    <button type="button" onclick="event.stopPropagation(); filterByDepartmentKey('${rName}')" title="Filtrar estudiantes de ${rName}" style="background:none;border:none;color:var(--gold);cursor:pointer;padding:0 2px;margin-left:4px;font-size:11px">
+                    <button type="button" onclick="event.stopPropagation(); filterByDepartmentKey('${rName}')" title="Ir a la tabla de ${rName}" style="background:none;border:none;color:var(--gold);cursor:pointer;padding:0 2px;margin-left:4px;font-size:11px">
                         <i class="fa-solid fa-arrow-up-right-from-square"></i>
                     </button>
                 </span>
@@ -6660,8 +6665,10 @@ function applyDashboardFilters() {
   renderRecentAlertsList();
   evaluateRiskAlerts();
 
-  // Update map markers according to filter
-  filteredStudents = hasAnyFilter ? dashStudents : allStudents;
+  // Update student table & map markers according to filter
+  filteredStudents = hasAnyFilter ? dashStudents : [...allStudents];
+  currentTablePage = 1;
+  if (typeof renderStudentsTable === 'function') renderStudentsTable();
   if (typeof updateMapMarkers === 'function' && map) updateMapMarkers();
 }
 

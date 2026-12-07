@@ -1,5 +1,5 @@
 // Service Worker - Dashboard UNAH Telecentro Ocotepeque
-const CACHE_NAME = 'dashboard-unah-v41';
+const CACHE_NAME = 'dashboard-unah-v42';
 const LOCAL_ASSETS = [
   './',
   './index.html',

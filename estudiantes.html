@@ -1673,7 +1673,7 @@
         }
 
         var codeDigits = code.replace(/[^0-9]/g, '');
-        if (rawDigits.startsWith(codeDigits)) {
+        if (rawDigits.length > 8 && rawDigits.startsWith(codeDigits)) {
             return '+' + rawDigits;
         }
         return code + ' ' + input.value.trim();
@@ -1690,10 +1690,11 @@
             return;
         }
 
-        var fullNumDigits = countryCode.replace(/[^0-9]/g, '') + localDigits;
+        var isCustom = (countryCode === 'custom');
+        var fullNumDigits = (isCustom ? '' : countryCode.replace(/[^0-9]/g, '')) + localDigits;
         var waUrl = 'https://wa.me/' + fullNumDigits;
         btn.href = waUrl;
-        if (preview) preview.textContent = countryCode + ' ' + localDigits;
+        if (preview) preview.textContent = isCustom ? ('+' + localDigits) : (countryCode + ' ' + localDigits);
         row.style.display = 'flex';
     }
 
@@ -1794,7 +1795,11 @@
         
         var estadoEl = document.getElementById('estadoDisplay');
         if (estadoEl) {
-            estadoEl.innerHTML = '<span class="badge " + badgeClass + "">' + (s.estado || 'Activo') + '</span>';
+            estadoEl.innerHTML = '';
+            var badgeSpan = document.createElement('span');
+            badgeSpan.className = 'badge ' + badgeClass;
+            badgeSpan.textContent = s.estado || 'Activo';
+            estadoEl.appendChild(badgeSpan);
         }
 
         var ingresoEl = document.getElementById('ingresoDisplay');
@@ -1901,10 +1906,28 @@
                 sector: sector
             });
 
-            await fetch(APPS_SCRIPT_URL + '?' + params.toString(), {
-                method: 'GET',
-                mode: 'no-cors'
+            var payloadObj = {
+                action: 'update',
+                cuenta: cuenta,
+                trabaja: trabaja,
+                celular: celular,
+                residencia: residencia,
+                correo: correo,
+                empresa: empresa,
+                puesto: puesto,
+                sector: sector
+            };
+
+            var res = await fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payloadObj)
             });
+            var json = await res.json();
+            if (!json || json.status !== 'success') {
+                showAlert('error', '⚠️ ' + ((json && json.message) ? json.message : 'No se pudieron guardar los cambios en el servidor.'));
+                return;
+            }
 
             currentStudent.trabaja = trabaja;
             currentStudent.celular = celular;
@@ -1920,27 +1943,7 @@
             showReceiptModal(currentStudent);
 
         } catch (err) {
-            try {
-                await fetch(APPS_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        cuenta: cuenta,
-                        trabaja: trabaja,
-                        celular: celular,
-                        residencia: residencia,
-                        correo: correo,
-                        empresa: empresa,
-                        puesto: puesto,
-                        sector: sector
-                    })
-                });
-                showAlert('success', '🎉 <strong>¡Expediente actualizado!</strong> Los cambios se enviaron exitosamente.');
-                showReceiptModal(currentStudent);
-            } catch (postErr) {
-                showAlert('error', '⚠️ Hubo un inconveniente al guardar. Por favor verifica tu conexión a internet o intenta nuevamente.');
-            }
+            showAlert('error', '⚠️ Hubo un inconveniente de conexión al guardar. Por favor verifica tu internet e intenta nuevamente.');
         } finally {
             if (btnSave) {
                 btnSave.disabled = false;

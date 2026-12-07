@@ -1695,7 +1695,7 @@ body.light-mode {
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
 }
 
-body.light-mode .sidebar-nav {
+body.light-mode .sidebar {
   background: linear-gradient(180deg, #1A56DB 0%, #0A2F7D 100%);
 }
 
@@ -1920,7 +1920,7 @@ body.light-mode .content-area-main {
 }
 
 /* Sidebar in light mode: deep elegant blue */
-body.light-mode .sidebar-nav {
+body.light-mode .sidebar {
   background: linear-gradient(180deg, #001F5B 0%, #001238 100%) !important;
   border-right: 1px solid #CBD5E1;
 }
@@ -2894,7 +2894,7 @@ body.light-mode .data-table-grid thead th {
     <div class="nav-btn" data-view="estudiantes" onclick="navigateTo(this)">
       <span class="nav-btn-icon"><i class="fa-solid fa-users"></i></span>
       <span class="nav-btn-text">Estudiantes</span>
-      <span class="nav-badge-pill" id="badgeStudentCount">572</span>
+      <span class="nav-badge-pill" id="badgeStudentCount">—</span>
     </div>
     <div class="nav-btn" data-view="expedientes" onclick="navigateTo(this)">
       <span class="nav-btn-icon"><i class="fa-solid fa-id-card"></i></span>
@@ -3040,7 +3040,7 @@ body.light-mode .data-table-grid thead th {
             <span class="kpi-title-label">Total Estudiantes</span>
             <i class="fa-solid fa-users kpi-icon-glow"></i>
           </div>
-          <div class="kpi-big-number" id="kpiTotalNum">572</div>
+          <div class="kpi-big-number" id="kpiTotalNum">—</div>
           <div class="kpi-subtext-trend" id="kpiTotalSub"><i class="fa-solid fa-users"></i> Registros cargados</div>
         </div>
 
@@ -3148,7 +3148,7 @@ body.light-mode .data-table-grid thead th {
                 <div class="map-stats-pill" id="mapStatsPill">
                   <span><i class="fa-solid fa-location-dot"></i> <b id="mapCityCount">69</b> Ciudades</span>
                   <span class="pill-divider">•</span>
-                  <span><i class="fa-solid fa-users"></i> <b id="mapStudentCount">572</b> Alumnos</span>
+                  <span><i class="fa-solid fa-users"></i> <b id="mapStudentCount">—</b> Alumnos</span>
                 </div>
               </div>
             </div>
@@ -3823,7 +3823,7 @@ body.light-mode .data-table-grid thead th {
     </div>
     <div class="statusbar-entry-item">
       <i class="fa-solid fa-database" style="font-size:11px"></i>
-      <span id="statusbarSyncMessage">572 estudiantes cargados</span>
+      <span id="statusbarSyncMessage">Esperando desbloqueo…</span>
     </div>
     <div class="statusbar-entry-item" style="margin-left:auto">
       <i class="fa-solid fa-clock" style="font-size:11px"></i>
@@ -4240,10 +4240,10 @@ let appConfig = {
   autoLockMinutes: 15,
   appsScriptUrl: APPS_SCRIPT_ENDPOINT,
   events: [
-    { title: 'Cierre de Notas Período I-2025', date: '2025-12-15', desc: 'Fecha límite de registro en DIPP', color: 'green' },
-    { title: 'Acto de Graduación Oficial', date: '2025-12-20', desc: 'Auditorio UNAH Telecentro Ocotepeque', color: 'gold' },
-    { title: 'Apertura de Matrícula Período II-2025', date: '2026-01-10', desc: 'Sistema DIPP en línea', color: 'cyan' },
-    { title: 'Inicio de Clases II-2025', date: '2026-01-20', desc: 'Modalidad virtual y presencial', color: 'green' }
+    { title: 'Cierre de Notas III PAC 2026', date: '2026-12-18', desc: 'Fecha límite de registro en DIPP', color: 'green' },
+    { title: 'Acto de Graduación Oficial', date: '2026-12-22', desc: 'Auditorio UNAH Telecentro Ocotepeque', color: 'gold' },
+    { title: 'Apertura de Matrícula I PAC 2027', date: '2027-01-12', desc: 'Sistema DIPP en línea', color: 'cyan' },
+    { title: 'Inicio de Clases I PAC 2027', date: '2027-01-22', desc: 'Modalidad virtual y presencial', color: 'green' }
   ]
 };
 
@@ -4414,7 +4414,10 @@ async function loadLiveSheetsData(forceFeedback = false) {
           correo: r[7] || '',
           genero: r[8] || '',
           graduacion: r[9] || '',
-          celular: r[10] || ''
+          celular: r[10] || '',
+          empresa: r[11] || '',
+          puesto: r[12] || '',
+          sector: r[13] || ''
         } : r;
         s._risk = computeRiskFlag(s);
         return s;
@@ -4857,17 +4860,17 @@ function renderRecentAlertsList() {
         <div class="student-meta-cell">
           <div class="student-avatar-cell" style="background:linear-gradient(135deg,${getAvatarColor(s.nombre)})">${getInitials(s.nombre)}</div>
           <div class="student-name-box">
-            <strong>${s.nombre || '—'}</strong>
-            <small style="font-family:'JetBrains Mono',monospace">${s.cuenta || ''}</small>
+            <strong>${escapeHtml(s.nombre || '—')}</strong>
+            <small style="font-family:'JetBrains Mono',monospace">${escapeHtml(s.cuenta || '')}</small>
           </div>
         </div>
       </td>
-      <td style="color:var(--text-muted)">${s.carrera || '—'}</td>
-      <td style="color:var(--text-muted)">${s.ingreso || '—'}</td>
+      <td style="color:var(--text-muted)">${escapeHtml(s.carrera || '—')}</td>
+      <td style="color:var(--text-muted)">${escapeHtml(s.ingreso || '—')}</td>
       <td>${renderStatusBadge(s.estado)}</td>
       <td>${s._risk ? '<span class="status-pill risk"><i class="fa-solid fa-triangle-exclamation" style="font-size:9px"></i> En riesgo</span>' : renderWorkBadge(s.trabaja)}</td>
       <td>
-        <button class="btn-core secondary small" onclick="openStudentExpedienteByAccount('${s.cuenta}')" title="Ver expediente">
+        <button class="btn-core secondary small" onclick="openStudentExpedienteByAccount('${escapeHtml(s.cuenta)}')" title="Ver expediente">
           <i class="fa-solid fa-eye"></i>
         </button>
       </td>
@@ -4992,23 +4995,23 @@ function renderStudentsTable() {
               <div class="student-meta-cell">
                 <div class="student-avatar-cell" style="background:linear-gradient(135deg,${getAvatarColor(s.nombre)})">${getInitials(s.nombre)}</div>
                 <div class="student-name-box">
-                  <strong>${s.nombre || '—'}</strong>
-                  <small>${s.correo || s.celular || 'Sin contacto'}</small>
+                  <strong>${escapeHtml(s.nombre || '—')}</strong>
+                  <small>${escapeHtml(s.correo || s.celular || 'Sin contacto')}</small>
                 </div>
               </div>
             </td>
-            <td><span style="font-family:'JetBrains Mono',monospace;color:var(--gold);font-weight:600">${s.cuenta || '—'}</span></td>
-            <td style="color:var(--text-muted)">${s.carrera || '—'}</td>
-            <td style="color:var(--text-muted)">${s.ingreso || '—'}</td>
+            <td><span style="font-family:'JetBrains Mono',monospace;color:var(--gold);font-weight:600">${escapeHtml(s.cuenta || '—')}</span></td>
+            <td style="color:var(--text-muted)">${escapeHtml(s.carrera || '—')}</td>
+            <td style="color:var(--text-muted)">${escapeHtml(s.ingreso || '—')}</td>
             <td>${renderStatusBadge(s.estado)}</td>
             <td>${renderWorkBadge(s.trabaja)}</td>
-            <td style="color:var(--text-muted)">${s.residencia || s.municipio || '—'}</td>
+            <td style="color:var(--text-muted)">${escapeHtml(s.residencia || s.municipio || '—')}</td>
             <td>
               <div style="display:flex;gap:4px;align-items:center">
-                <button class="btn-core secondary small" onclick="openStudentExpedienteByAccount('${s.cuenta}')" title="Ver Expediente"><i class="fa-solid fa-eye"></i></button>
+                <button class="btn-core secondary small" onclick="openStudentExpedienteByAccount('${escapeHtml(s.cuenta)}')" title="Ver Expediente"><i class="fa-solid fa-eye"></i></button>
                 <button class="btn-core secondary small" onclick="openStudentEditModal(${globalIndex})" title="Editar"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn-action-comm whatsapp" onclick="openIndividualWhatsApp('${s.cuenta}')" title="${s.celular ? `WhatsApp a ${s.nombre} (${s.celular})` : 'Sin celular registrado'}"><i class="fa-brands fa-whatsapp"></i></button>
-                <button class="btn-action-comm email" onclick="openIndividualEmail('${s.cuenta}')" title="${s.correo ? `Correo a ${s.nombre} (${s.correo})` : 'Sin correo registrado'}"><i class="fa-solid fa-envelope"></i></button>
+                <button class="btn-action-comm whatsapp" onclick="openIndividualWhatsApp('${escapeHtml(s.cuenta)}')" title="${s.celular ? `WhatsApp a ${escapeHtml(s.nombre)} (${escapeHtml(s.celular)})` : 'Sin celular registrado'}"><i class="fa-brands fa-whatsapp"></i></button>
+                <button class="btn-action-comm email" onclick="openIndividualEmail('${escapeHtml(s.cuenta)}')" title="${s.correo ? `Correo a ${escapeHtml(s.nombre)} (${escapeHtml(s.correo)})` : 'Sin correo registrado'}"><i class="fa-solid fa-envelope"></i></button>
               </div>
             </td>
           </tr>
@@ -5396,9 +5399,16 @@ function openStudentModal() {
 }
 
 async function submitStudentForm() {
+  const cuentaVal = getEl('modalInputCuenta').value.trim();
+  const nombreVal = getEl('modalInputNombre').value.trim();
+  if (!cuentaVal || !nombreVal) {
+    showToastNotification('El número de cuenta y el nombre completo son obligatorios.', 'error');
+    return;
+  }
+
   const studentData = {
-    nombre: getEl('modalInputNombre').value.trim(),
-    cuenta: getEl('modalInputCuenta').value.trim(),
+    nombre: nombreVal,
+    cuenta: cuentaVal,
     carrera: getEl('modalInputCarrera').value.trim(),
     ingreso: getEl('modalInputIngreso').value.trim(),
     estado: getEl('modalInputEstado').value,
@@ -5414,36 +5424,49 @@ async function submitStudentForm() {
   studentData._risk = computeRiskFlag(studentData);
   const editIdx = getEl('studentEditModal')._editIndex;
 
-  if (editIdx >= 0) {
-    Object.assign(allStudents[editIdx], studentData);
-    if (filteredStudents[editIdx]) Object.assign(filteredStudents[editIdx], studentData);
-  } else {
-    allStudents.unshift(studentData);
-    filteredStudents.unshift(studentData);
+  // Enviar actualización completa al servidor (POST sin no-cors)
+  let syncedWithSheets = false;
+  const endpoint = appConfig.appsScriptUrl || APPS_SCRIPT_ENDPOINT;
+  if (endpoint) {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'update',
+          adminToken: getAdminToken(),
+          origen: 'Panel Administrativo',
+          ...studentData
+        })
+      });
+      const json = await res.json();
+      if (!json || json.status !== 'success') {
+        showToastNotification((json && json.message) ? json.message : 'Error al guardar en Google Sheets.', 'error');
+        return;
+      }
+      syncedWithSheets = true;
+    } catch (err) {
+      showToastNotification('Error de conexión con Google Sheets. No se guardaron los cambios.', 'error');
+      return;
+    }
   }
 
-  // Attempt live update to Google Apps Script
-  try {
-    const params = new URLSearchParams({
-      action: 'update',
-      cuenta: studentData.cuenta,
-      trabaja: studentData.trabaja,
-      celular: studentData.celular,
-      residencia: studentData.residencia,
-      correo: studentData.correo
-    });
-    fetch((appConfig.appsScriptUrl || APPS_SCRIPT_ENDPOINT) + '?' + params.toString(), {
-      method: 'GET',
-      mode: 'no-cors'
-    });
-  } catch (err) {}
+  if (editIdx >= 0 && allStudents[editIdx]) {
+    Object.assign(allStudents[editIdx], studentData);
+  } else {
+    allStudents.unshift(studentData);
+  }
+  applyFiltersToTable();
 
   getEl('studentEditModal').classList.remove('show');
   refreshAllDashboardViews();
   if (editIdx >= 0 && getEl('view-expedientes').classList.contains('active')) {
     renderExpedienteProfile(allStudents[editIdx]);
   }
-  showToastNotification(editIdx >= 0 ? 'Expediente actualizado exitosamente.' : 'Nuevo estudiante registrado.');
+  showToastNotification(
+    (editIdx >= 0 ? 'Expediente actualizado' : 'Nuevo estudiante registrado') +
+    (syncedWithSheets ? ' y guardado en Google Sheets.' : ' localmente.')
+  );
 }
 
 // ═══ EXPORTATION ═══
@@ -5724,9 +5747,18 @@ function initCalendarModule() {
   startGraduationCountdownTimer();
 }
 
+function parseLocalDate(dateStr) {
+  const parts = String(dateStr || '').split('-');
+  if (parts.length === 3) {
+    return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+  }
+  return new Date(dateStr);
+}
+
 function renderCalendarEventsList() {
   const now = new Date();
-  const sortedFutureEvents = (appConfig.events || []).filter(e => new Date(e.date) >= now).sort((a, b) => new Date(a.date) - new Date(b.date));
+  now.setHours(0, 0, 0, 0);
+  const sortedFutureEvents = (appConfig.events || []).filter(e => parseLocalDate(e.date) >= now).sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
   const colorBgs = {
     green: 'rgba(16,185,129,0.12)',
     gold: 'rgba(255,179,0,0.12)',
@@ -5747,7 +5779,7 @@ function renderCalendarEventsList() {
   }
 
   container.innerHTML = sortedFutureEvents.map((e, idx) => {
-    const eventDate = new Date(e.date);
+    const eventDate = parseLocalDate(e.date);
     const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
     return `
       <div class="event-item-card" style="background:${colorBgs[e.color] || colorBgs.cyan};border-left:3px solid ${colorBorders[e.color] || colorBorders.cyan}">
@@ -5756,8 +5788,8 @@ function renderCalendarEventsList() {
           <div class="month-name">${months[eventDate.getMonth()]}</div>
         </div>
         <div class="event-info-box" style="flex:1">
-          <div class="title">${e.title}</div>
-          <div class="sub">${e.desc || ''}</div>
+          <div class="title">${escapeHtml(e.title)}</div>
+          <div class="sub">${escapeHtml(e.desc || '')}</div>
         </div>
         <button type="button" class="btn-core secondary small" onclick="openEventInOutlook(${idx})" title="Agregar este evento a Outlook Calendar" style="flex-shrink:0;font-size:11.5px;padding:6px 10px">
           <i class="fa-brands fa-microsoft" style="color:#0078D4"></i> Outlook
@@ -5769,11 +5801,12 @@ function renderCalendarEventsList() {
 
 function getSortedFutureEvents() {
   const now = new Date();
-  return (appConfig.events || []).filter(e => new Date(e.date) >= now).sort((a, b) => new Date(a.date) - new Date(b.date));
+  now.setHours(0, 0, 0, 0);
+  return (appConfig.events || []).filter(e => parseLocalDate(e.date) >= now).sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
 }
 
 function formatIcsDate(dateStr) {
-  const d = new Date(dateStr);
+  const d = parseLocalDate(dateStr);
   const y = d.getFullYear();
   const m = padTwo(d.getMonth() + 1);
   const day = padTwo(d.getDate());
@@ -5784,7 +5817,7 @@ function openEventInOutlook(idx) {
   const events = getSortedFutureEvents();
   const ev = events[idx];
   if (!ev) return;
-  const startDate = new Date(ev.date);
+  const startDate = parseLocalDate(ev.date);
   const endDate = new Date(startDate.getTime() + 86400000);
   const startIso = `${startDate.getFullYear()}-${padTwo(startDate.getMonth() + 1)}-${padTwo(startDate.getDate())}T08:00:00`;
   const endIso = `${endDate.getFullYear()}-${padTwo(endDate.getMonth() + 1)}-${padTwo(endDate.getDate())}T09:00:00`;
@@ -7360,11 +7393,11 @@ async function applyReconcileToGoogleSheets() {
         ingreso: new Date().getFullYear().toString(),
         estado: 'Activo',
         trabaja: 'NO',
-        residencia: 'Ocotepeque',
-        correo: '',
+        residencia: fs.residencia || 'Ocotepeque',
+        correo: fs.correo || '',
         genero: '',
         graduacion: '',
-        celular: ''
+        celular: fs.celular || ''
       });
     }
   });
@@ -7380,15 +7413,24 @@ async function applyReconcileToGoogleSheets() {
   const endpoint = appConfig.appsScriptUrl || APPS_SCRIPT_ENDPOINT;
 
   try {
-    // 1. Enviar a Google Apps Script
-    await fetch(endpoint, {
+    // 1. Enviar a Google Apps Script (CORS real sin no-cors)
+    const res = await fetch(endpoint, {
       method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
+    const json = await res.json();
+    if (!json || json.status !== 'success') {
+      if (processingScreen) processingScreen.style.display = 'none';
+      if (previewScreen) previewScreen.style.display = 'block';
+      showToast((json && json.message) ? json.message : 'Error al conciliar en Google Sheets.', 'error');
+      return;
+    }
   } catch (err) {
-    console.warn('Nota sobre fetch Apps Script:', err);
+    if (processingScreen) processingScreen.style.display = 'none';
+    if (previewScreen) previewScreen.style.display = 'block';
+    showToast('Error de conexión con Google Sheets al conciliar.', 'error');
+    return;
   }
 
   // 2. Aplicar inmediatamente al estado local para actualización instantánea
@@ -8203,6 +8245,7 @@ async function resetCustomAdminPinFromConfig() {
 
 // ON READY (NO CARGA DATOS HASTA DESBLOQUEAR CON PIN)
 document.addEventListener('DOMContentLoaded', () => {
+  applyStoredTheme();
   const pinInp = getEl('pinSecurityInput');
   if (pinInp) setTimeout(() => pinInp.focus(), 120);
 });

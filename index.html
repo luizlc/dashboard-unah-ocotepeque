@@ -3288,8 +3288,8 @@ body.light-mode .data-table-grid thead th {
           <button class="btn-core secondary" onclick="openReconcileModal()" style="border-color:var(--gold);color:var(--gold)">
             <i class="fa-solid fa-file-import"></i> Conciliar Matrícula
           </button>
-          <button class="btn-core secondary" onclick="exportDataExcel()"><i class="fa-solid fa-file-excel"></i> Excel</button>
-          <button class="btn-core secondary" onclick="exportDataCSV()"><i class="fa-solid fa-file-csv"></i> CSV</button>
+          <button class="btn-core secondary" onclick="exportDataExcel(true)"><i class="fa-solid fa-file-excel"></i> Excel</button>
+          <button class="btn-core secondary" onclick="exportDataCSV(true)"><i class="fa-solid fa-file-csv"></i> CSV</button>
           <button class="btn-core primary" onclick="openStudentModal()"><i class="fa-solid fa-plus"></i> Nuevo</button>
         </div>
       </div>
@@ -5478,13 +5478,18 @@ async function submitStudentForm() {
 }
 
 // ═══ EXPORTATION ═══
-function exportDataExcel() {
-  if (allStudents.length === 0) {
-    showToastNotification('No hay datos para exportar.', 'error');
+function exportDataExcel(onlyFiltered = false) {
+  const dataToExport = onlyFiltered ? filteredStudents : allStudents;
+  if (dataToExport.length === 0) {
+    showToastNotification(
+      onlyFiltered ? 'No hay estudiantes que coincidan con los filtros aplicados.' : 'No hay datos para exportar.',
+      'error'
+    );
     return;
   }
 
-  const exportRows = allStudents.map(s => ({
+  const isFilteredExport = onlyFiltered && dataToExport.length < allStudents.length;
+  const exportRows = dataToExport.map(s => ({
     'No. Cuenta': s.cuenta,
     'Nombre Completo': s.nombre,
     'Carrera': s.carrera,
@@ -5501,24 +5506,42 @@ function exportDataExcel() {
   const worksheet = XLSX.utils.json_to_sheet(exportRows);
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Estudiantes');
-  XLSX.writeFile(workbook, `UNAH_Telecentro_Ocotepeque_${new Date().toISOString().slice(0, 10)}.xlsx`);
-  showToastNotification('Base de datos exportada a Excel.');
+  const suffix = isFilteredExport ? '_Filtrado' : '';
+  XLSX.writeFile(workbook, `UNAH_Telecentro_Ocotepeque${suffix}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  showToastNotification(
+    isFilteredExport
+      ? `Se exportaron ${dataToExport.length} estudiantes filtrados a Excel.`
+      : 'Base de datos exportada a Excel.'
+  );
 }
 
-function exportDataCSV() {
-  if (allStudents.length === 0) return;
+function exportDataCSV(onlyFiltered = false) {
+  const dataToExport = onlyFiltered ? filteredStudents : allStudents;
+  if (dataToExport.length === 0) {
+    showToastNotification(
+      onlyFiltered ? 'No hay estudiantes que coincidan con los filtros aplicados.' : 'No hay datos para exportar.',
+      'error'
+    );
+    return;
+  }
+  const isFilteredExport = onlyFiltered && dataToExport.length < allStudents.length;
   const columns = ['cuenta', 'nombre', 'carrera', 'ingreso', 'graduacion', 'estado', 'trabaja', 'residencia', 'celular', 'correo'];
   const csvContent = [
     columns.join(','),
-    ...allStudents.map(s => columns.map(col => JSON.stringify(s[col] || '')).join(','))
+    ...dataToExport.map(s => columns.map(col => JSON.stringify(s[col] || '')).join(','))
   ].join('\n');
 
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const downloadLink = document.createElement('a');
   downloadLink.href = URL.createObjectURL(blob);
-  downloadLink.download = `UNAH_Telecentro_${new Date().toISOString().slice(0, 10)}.csv`;
+  const suffix = isFilteredExport ? '_Filtrado' : '';
+  downloadLink.download = `UNAH_Telecentro${suffix}_${new Date().toISOString().slice(0, 10)}.csv`;
   downloadLink.click();
-  showToastNotification('Archivo CSV descargado.');
+  showToastNotification(
+    isFilteredExport
+      ? `Se exportaron ${dataToExport.length} estudiantes filtrados a CSV.`
+      : 'Archivo CSV descargado.'
+  );
 }
 
 function exportFilteredSubSheet(dataSubset, sheetName) {

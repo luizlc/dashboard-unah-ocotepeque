@@ -4245,17 +4245,25 @@ let appConfig = {
   autoLockEnabled: true,
   autoLockMinutes: 15,
   appsScriptUrl: APPS_SCRIPT_ENDPOINT,
-  events: [
-    { title: 'Cierre de Notas III PAC 2026', date: '2026-12-18', desc: 'Fecha límite de registro en DIPP', color: 'green' },
-    { title: 'Acto de Graduación Oficial', date: '2026-12-22', desc: 'Auditorio UNAH Telecentro Ocotepeque', color: 'gold' },
-    { title: 'Apertura de Matrícula I PAC 2027', date: '2027-01-12', desc: 'Sistema DIPP en línea', color: 'cyan' },
-    { title: 'Inicio de Clases I PAC 2027', date: '2027-01-22', desc: 'Modalidad virtual y presencial', color: 'green' }
-  ]
+  events: []
 };
 
 try {
   const savedCfg = localStorage.getItem('siete_v2_cfg');
-  if (savedCfg) appConfig = { ...appConfig, ...JSON.parse(savedCfg) };
+  if (savedCfg) {
+    appConfig = { ...appConfig, ...JSON.parse(savedCfg) };
+    if (!appConfig.sampleEventsCleared && Array.isArray(appConfig.events)) {
+      const sampleTitles = new Set([
+        'Cierre de Notas III PAC 2026',
+        'Acto de Graduación Oficial',
+        'Apertura de Matrícula I PAC 2027',
+        'Inicio de Clases I PAC 2027'
+      ]);
+      appConfig.events = appConfig.events.filter(ev => !sampleTitles.has(ev && ev.title));
+      appConfig.sampleEventsCleared = true;
+      localStorage.setItem('siete_v2_cfg', JSON.stringify(appConfig));
+    }
+  }
 } catch (e) {}
 
 // SHORTCUT HELPERS

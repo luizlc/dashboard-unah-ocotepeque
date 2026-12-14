@@ -1,5 +1,5 @@
 // Service Worker - Dashboard UNAH Telecentro Ocotepeque
-const CACHE_NAME = 'dashboard-unah-v43';
+const CACHE_NAME = 'dashboard-unah-v44';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -46,12 +46,45 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Estrategia: Network Only para APIs/POST; Network First con fallback a Cache para estáticos
+// Estrategia:
+// - APIs y tiles de mapa: bypass directo al navegador (sin interceptar)
+// - CDNs versionados: Cache First (carga instantánea)
+// - Archivos locales: Network First con fallback a Cache
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = req.url || '';
-  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com')) {
+  if (
+    url.includes('script.google.com') ||
+    url.includes('script.googleusercontent.com') ||
+    url.includes('tile.openstreetmap.org') ||
+    url.includes('openstreetmap.org') ||
+    url.includes('arcgisonline.com') ||
+    url.includes('basemaps.cartocdn.com')
+  ) {
+    return;
+  }
+
+  const isCdnAsset =
+    url.includes('cdn.jsdelivr.net') ||
+    url.includes('cdnjs.cloudflare.com') ||
+    url.includes('unpkg.com') ||
+    url.includes('fonts.googleapis.com') ||
+    url.includes('fonts.gstatic.com');
+
+  if (isCdnAsset) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((response) => {
+          if (response && response.status === 200 && response.type !== 'opaque') {
+            const responseClone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, responseClone));
+          }
+          return response;
+        });
+      })
+    );
     return;
   }
 

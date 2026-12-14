@@ -4361,8 +4361,15 @@ function navigateTo(buttonEl) {
       phDashboard.appendChild(mapCard);
     }
     setTimeout(() => {
-      if (map) map.invalidateSize();
+      if (typeof initMap === 'function' && !map && allStudents.length > 0) initMap();
+      if (map) {
+        map.invalidateSize(true);
+        if (typeof updateMapMarkers === 'function') updateMapMarkers();
+      }
     }, 150);
+    setTimeout(() => {
+      if (map) map.invalidateSize(true);
+    }, 400);
   }
 }
 
@@ -4381,26 +4388,80 @@ function computeRiskFlag(student) {
   return false;
 }
 
-// INITIAL DATA INGESTION (CARGA EN VIVO TRAS DESBLOQUEO CON PIN)
+// INITIAL DATA INGESTION (CARGA INSTANTÁNEA DESDE CACHÉ + SINCRONIZACIÓN EN VIVO)
+const STUDENTS_CACHE_KEY = 'unah_students_cache_v1';
+
+function _applyStudentsDataset(rows) {
+  allStudents = rows.map(r => {
+    const s = Array.isArray(r) ? {
+      cuenta: r[0] || '',
+      nombre: r[1] || '',
+      ingreso: r[2] || '',
+      carrera: r[3] || '',
+      trabaja: r[4] || '',
+      residencia: r[5] || '',
+      estado: r[6] || '',
+      correo: r[7] || '',
+      genero: r[8] || '',
+      graduacion: r[9] || '',
+      celular: r[10] || '',
+      empresa: r[11] || '',
+      puesto: r[12] || '',
+      sector: r[13] || ''
+    } : r;
+    s._risk = computeRiskFlag(s);
+    return s;
+  });
+  filteredStudents = [...allStudents];
+  getEl('badgeStudentCount').textContent = allStudents.length;
+}
+
 function initializeData() {
   allStudents = [];
   filteredStudents = [];
-  getEl('badgeStudentCount').textContent = '…';
-  getEl('statusbarSyncMessage').textContent = 'Cargando padrón desde Google Sheets…';
-  refreshAllDashboardViews();
-  loadLiveSheetsData(true);
+
+  let loadedFromCache = false;
+  try {
+    const cachedRaw = localStorage.getItem(STUDENTS_CACHE_KEY);
+    if (cachedRaw) {
+      const cachedRows = JSON.parse(cachedRaw);
+      if (Array.isArray(cachedRows) && cachedRows.length > 0) {
+        _applyStudentsDataset(cachedRows);
+        loadedFromCache = true;
+        getEl('statusbarSyncMessage').textContent = `${allStudents.length} estudiantes · Actualizando en vivo…`;
+        refreshAllDashboardViews();
+      }
+    }
+  } catch (e) {}
+
+  if (!loadedFromCache) {
+    getEl('badgeStudentCount').textContent = '…';
+    getEl('statusbarSyncMessage').textContent = 'Cargando padrón desde Google Sheets…';
+  }
+
+  loadLiveSheetsData(!loadedFromCache);
 }
 
 async function loadLiveSheetsData(forceFeedback = false) {
-  const endpoint = (appConfig.appsScriptUrl || APPS_SCRIPT_ENDPOINT) +
+  const baseUrl = (appConfig.appsScriptUrl && appConfig.appsScriptUrl.startsWith('https://script.google.com/'))
+    ? appConfig.appsScriptUrl
+    : APPS_SCRIPT_ENDPOINT;
+  const endpoint = baseUrl +
     '?action=getData&adminToken=' + encodeURIComponent(getAdminToken()) +
     '&t=' + Date.now();
   if (forceFeedback) {
     getEl('statusbarSyncMessage').textContent = 'Consultando Google Apps Script…';
   }
 
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 20000) : null;
+
   try {
-    const response = await fetch(endpoint);
+    const response = await fetch(endpoint, controller ? { signal: controller.signal } : undefined);
+    if (timeoutId) clearTimeout(timeoutId);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
     const result = await response.json();
     if (result && result.status === 'error') {
       getEl('statusbarSyncMessage').textContent = result.message || 'Acceso denegado por Google Sheets';
@@ -4410,37 +4471,23 @@ async function loadLiveSheetsData(forceFeedback = false) {
     const rows = Array.isArray(result) ? result : (Array.isArray(result.data) ? result.data : []);
 
     if (rows.length > 0) {
-      allStudents = rows.map(r => {
-        const s = Array.isArray(r) ? {
-          cuenta: r[0] || '',
-          nombre: r[1] || '',
-          ingreso: r[2] || '',
-          carrera: r[3] || '',
-          trabaja: r[4] || '',
-          residencia: r[5] || '',
-          estado: r[6] || '',
-          correo: r[7] || '',
-          genero: r[8] || '',
-          graduacion: r[9] || '',
-          celular: r[10] || '',
-          empresa: r[11] || '',
-          puesto: r[12] || '',
-          sector: r[13] || ''
-        } : r;
-        s._risk = computeRiskFlag(s);
-        return s;
-      });
-
-      filteredStudents = [...allStudents];
-      getEl('badgeStudentCount').textContent = allStudents.length;
+      _applyStudentsDataset(rows);
+      try { localStorage.setItem(STUDENTS_CACHE_KEY, JSON.stringify(allStudents)); } catch (e) {}
       getEl('statusbarSyncMessage').textContent = `${allStudents.length} estudiantes · Google Sheets en vivo ✓`;
       refreshAllDashboardViews();
       if (forceFeedback) showToastNotification(`Sincronizados ${allStudents.length} registros desde Google Sheets.`);
+    } else if (allStudents.length === 0) {
+      getEl('statusbarSyncMessage').textContent = 'Sin registros recibidos de Google Sheets';
+      if (forceFeedback) showToastNotification('Google Sheets no devolvió registros.', 'error');
     }
   } catch (err) {
-    if (forceFeedback) {
-      getEl('statusbarSyncMessage').textContent = `${allStudents.length} estudiantes · Datos locales listos`;
-      showToastNotification('Consulta a Google Sheets completada. Datos locales vigentes.');
+    if (timeoutId) clearTimeout(timeoutId);
+    if (allStudents.length > 0) {
+      getEl('statusbarSyncMessage').textContent = `${allStudents.length} estudiantes · Caché local vigente`;
+      if (forceFeedback) showToastNotification('Sin respuesta en vivo; mostrando caché local reciente.');
+    } else {
+      getEl('statusbarSyncMessage').textContent = 'Error al conectar con Google Sheets';
+      if (forceFeedback) showToastNotification('No se pudieron cargar los datos. Verifica tu conexión e intenta de nuevo.', 'error');
     }
   }
 }
@@ -4454,8 +4501,11 @@ function refreshAllDashboardViews() {
   // Initialize or refresh map when dashboard data is loaded
   setTimeout(function() {
     if (typeof initMap === 'function' && !map) initMap();
-    if (typeof updateMapMarkers === 'function' && map) updateMapMarkers();
-  }, 400);
+    if (typeof updateMapMarkers === 'function' && map) {
+      updateMapMarkers();
+      map.invalidateSize(true);
+    }
+  }, 100);
 }
 
 // ═══ KPIS ═══
@@ -5971,7 +6021,9 @@ function initConfigurationView() {
 function saveSystemConfiguration(silent = false) {
   appConfig.graduationGoal = parseInt(getEl('configGoalInput')?.value) || 150;
   appConfig.riskYearsThreshold = parseInt(getEl('configRiskYearsInput')?.value) || 3;
-  appConfig.appsScriptUrl = getEl('configAppsScriptUrlInput')?.value || APPS_SCRIPT_ENDPOINT;
+  const inputUrl = (getEl('configAppsScriptUrlInput')?.value || '').trim();
+  appConfig.appsScriptUrl = inputUrl || APPS_SCRIPT_ENDPOINT;
+  appConfig.customAppsScript = Boolean(inputUrl && inputUrl !== APPS_SCRIPT_ENDPOINT);
   appConfig.autoLockEnabled = getEl('configAutoLockToggle') ? getEl('configAutoLockToggle').classList.contains('on') : true;
   appConfig.autoLockMinutes = Math.max(1, parseInt(getEl('configAutoLockMinsInput')?.value) || 15);
   if (typeof resetInactivityTimer === 'function') resetInactivityTimer();
@@ -6354,10 +6406,14 @@ function filterByLocationKey(locationId) {
 }
 
 /* INICIALIZACIÓN DEL MAPA */
+let _mapTileFallbackUsed = false;
 function initMap() {
-    if (map) return;
+    if (map) {
+        map.invalidateSize(true);
+        return;
+    }
     const container = document.getElementById('mapContainer');
-    if (!container) return;
+    if (!container || typeof L === 'undefined') return;
 
     map = L.map('mapContainer', {
         center: [14.4500, -89.1000],
@@ -6365,8 +6421,18 @@ function initMap() {
         scrollWheelZoom: true
     });
 
-    currentMapTileLayer = L.tileLayer(TILE_PROVIDERS['osmfr'].url, TILE_PROVIDERS['osmfr'].options).addTo(map);
+    currentMapTileLayer = L.tileLayer(TILE_PROVIDERS['osmfr'].url, TILE_PROVIDERS['osmfr'].options);
+    currentMapTileLayer.on('tileerror', function() {
+        if (!_mapTileFallbackUsed) {
+            _mapTileFallbackUsed = true;
+            changeMapLayer('voyager');
+        }
+    });
+    currentMapTileLayer.addTo(map);
     mapMarkersLayer = L.layerGroup().addTo(map);
+    setTimeout(function() {
+        if (map) map.invalidateSize(true);
+    }, 250);
 }
 
 /* ACTUALIZACIÓN DINÁMICA DE MARCADORES (100% CIUDADES) */
@@ -7833,7 +7899,7 @@ async function verifySecurityPin() {
 
         APPS_SCRIPT_ENDPOINT = await _decryptWithPin(encEp, enteredPin);
         _ADMIN_API_TOKEN = await _decryptWithPin(encTok, enteredPin);
-        if (!appConfig.appsScriptUrl || appConfig.appsScriptUrl.includes('AKfycbwCRveyuB-jwdF5y1YyzNeRfMbJH4SD4MDxbtcT28NoDnP2dMStnMIymRriCbFv6b4c')) {
+        if (!appConfig.customAppsScript || !appConfig.appsScriptUrl || appConfig.appsScriptUrl.includes('AKfycbwCRveyuB-jwdF5y1YyzNeRfMbJH4SD4MDxbtcT28NoDnP2dMStnMIymRriCbFv6b4c')) {
           appConfig.appsScriptUrl = APPS_SCRIPT_ENDPOINT;
           try { localStorage.setItem('siete_v2_cfg', JSON.stringify(appConfig)); } catch (e) {}
         }

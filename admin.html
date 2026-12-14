@@ -3635,8 +3635,8 @@ body.light-mode .data-table-grid thead th {
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn-core secondary" onclick="syncAllEventsToOutlook()" title="Descargar calendario completo (.ics) para importar en Outlook">
-            <i class="fa-brands fa-microsoft" style="color:#0078D4"></i> Sincronizar con Outlook
+          <button class="btn-core secondary" onclick="syncAllEventsToOutlook()" title="Descargar calendario completo (.ics) para importar en Outlook" style="display:inline-flex;align-items:center;gap:6px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="#0078D4"/><path d="M2 7.5L12 13.5L22 7.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Sincronizar con Outlook
           </button>
           <button class="btn-core primary" onclick="document.getElementById('calEventModal').classList.add('show')">
             <i class="fa-solid fa-plus"></i> Agregar evento
@@ -5872,8 +5872,8 @@ function renderCalendarEventsList() {
           <div class="title">${escapeHtml(e.title)}</div>
           <div class="sub">${escapeHtml(e.desc || '')}</div>
         </div>
-        <button type="button" class="btn-core secondary small" onclick="openEventInOutlook(${idx})" title="Agregar este evento a Outlook Calendar" style="flex-shrink:0;font-size:11.5px;padding:6px 10px">
-          <i class="fa-brands fa-microsoft" style="color:#0078D4"></i> Outlook
+        <button type="button" class="btn-core secondary small" onclick="openEventInOutlook(${idx})" title="Agregar este evento a Outlook Calendar" style="flex-shrink:0;font-size:11.5px;padding:6px 10px;display:inline-flex;align-items:center;gap:5px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="#0078D4"/><path d="M2 7.5L12 13.5L22 7.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Outlook
         </button>
       </div>
     `;

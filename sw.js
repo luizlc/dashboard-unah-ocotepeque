@@ -1,5 +1,5 @@
 // Service Worker - Dashboard UNAH Telecentro Ocotepeque
-const CACHE_NAME = 'dashboard-unah-v45';
+const CACHE_NAME = 'dashboard-unah-v46';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -21,13 +21,10 @@ const CDN_ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'
 ];
 
-// Instalar Service Worker y cachear recursos
+// Instalar Service Worker y cachear recursos locales
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(LOCAL_ASSETS);
-      await Promise.allSettled(CDN_ASSETS.map((url) => cache.add(url)));
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(LOCAL_ASSETS))
   );
   self.skipWaiting();
 });
@@ -46,52 +43,19 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Estrategia:
-// - APIs y tiles de mapa: bypass directo al navegador (sin interceptar)
-// - CDNs versionados: Cache First (carga instantánea)
-// - Archivos locales: Network First con fallback a Cache
+// Estrategia: solo manejar recursos del mismo origen (local); los CDNs, APIs y mapas van directo sin interceptación
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-  const url = req.url || '';
-  if (
-    url.includes('script.google.com') ||
-    url.includes('script.googleusercontent.com') ||
-    url.includes('tile.openstreetmap.org') ||
-    url.includes('openstreetmap.org') ||
-    url.includes('arcgisonline.com') ||
-    url.includes('basemaps.cartocdn.com')
-  ) {
-    return;
-  }
-
-  const isCdnAsset =
-    url.includes('cdn.jsdelivr.net') ||
-    url.includes('cdnjs.cloudflare.com') ||
-    url.includes('unpkg.com') ||
-    url.includes('fonts.googleapis.com') ||
-    url.includes('fonts.gstatic.com');
-
-  if (isCdnAsset) {
-    event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((response) => {
-          if (response && response.status === 200 && response.type !== 'opaque') {
-            const responseClone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, responseClone));
-          }
-          return response;
-        });
-      })
-    );
+  const reqUrl = new URL(req.url);
+  if (reqUrl.origin !== self.location.origin) {
     return;
   }
 
   event.respondWith(
     fetch(req)
       .then((response) => {
-        if (response && response.status === 200 && response.type !== 'opaque') {
+        if (response && response.status === 200) {
           const responseClone = response.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(req, responseClone);

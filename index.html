@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-512.png">
 <title>UNAH – Sistema de Registro Estudiantil | Telecentro Ocotepeque</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -25,17 +25,17 @@
 
 <style>
 :root {
-  --navy: #001F5B;
-  --navy-dark: #000B25;
-  --navy-mid: #0A2F7D;
-  --navy-subtle: #0E1E4D;
-  --gold: #FFB300;
-  --gold-hover: #E69D00;
-  --green: #10B981;
-  --red: #EF4444;
-  --cyan: #00A8CC;
+  --navy: #002855;
+  --navy-dark: #00122E;
+  --navy-mid: #0A3A75;
+  --navy-subtle: #0E234E;
+  --gold: #F2A900;
+  --gold-hover: #D99600;
+  --green: #16a34a;
+  --red: #dc2626;
+  --cyan: #0284c7;
   --purple: #7C3AED;
-  --orange: #F59E0B;
+  --orange: #F2A900;
   --sidebar-w: 240px;
   --sidebar-collapsed: 68px;
   --header-h: 60px;
@@ -65,7 +65,7 @@ html, body {
 }
 
 body {
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   background: var(--bg-main);
   color: var(--text);
   display: flex;
@@ -2848,6 +2848,167 @@ body.light-mode .data-table-grid thead th {
     box-shadow: none !important;
     break-inside: avoid;
   }
+}
+
+/* ══════════════ TEMA GLOBAL LEARN UNAH (CLARO & OSCURO) ══════════════ */
+.topbar-nav {
+  border-bottom: 2px solid rgba(242, 169, 0, 0.55);
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #00112B 0%, #00204A 55%, #002855 100%);
+}
+
+.btn-core.primary {
+  background: #F2A900;
+  color: #002855;
+  font-weight: 800;
+}
+
+.btn-core.primary:hover {
+  background: #002855;
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px -4px rgba(0, 40, 85, 0.45);
+}
+
+body.light-mode {
+  --navy: #002855;
+  --navy-dark: #e2e8f0;
+  --navy-mid: #0A3A75;
+  --navy-subtle: #eff6ff;
+  --gold: #F2A900;
+  --gold-hover: #D99600;
+  --green: #16a34a;
+  --red: #dc2626;
+  --cyan: #0284c7;
+  --bg-main: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-card-alt: #f8fafc;
+  --bg-hover: #e2e8f0;
+  --border: #e2e8f0;
+  --border-focus: #002855;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --text-dim: #64748b;
+  --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.025);
+}
+
+body.light-mode .sidebar {
+  background: linear-gradient(180deg, #002855 0%, #001A38 100%) !important;
+  border-right: 1px solid rgba(0, 40, 85, 0.12);
+}
+
+body.light-mode .nav-btn.active {
+  background: rgba(242, 169, 0, 0.18) !important;
+  color: #FFFFFF !important;
+  border-left: 3px solid #F2A900;
+}
+
+body.light-mode .topbar-nav {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 3px solid #F2A900 !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03) !important;
+}
+
+body.light-mode .software-card,
+body.light-mode .kpi-tile {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.04) !important;
+}
+
+body.light-mode .card-heading-title {
+  color: #002855 !important;
+}
+
+body.light-mode .tab-strip-control {
+  background: #ffffff;
+  border: 1px solid #e3e8ee;
+  border-radius: 999px;
+  padding: 4px;
+  box-shadow: 0 1px 2px rgba(14, 17, 22, 0.04);
+}
+
+body.light-mode .tab-pill-btn {
+  border-radius: 999px;
+  color: #5b6472;
+}
+
+body.light-mode .tab-pill-btn.active {
+  background: #002855 !important;
+  color: #ffffff !important;
+}
+
+body.light-mode .search-field-box {
+  background: #F3F3F3 !important;
+  border: 2px solid transparent !important;
+  border-radius: 10px !important;
+  transition: all 0.25s ease;
+}
+
+body.light-mode .search-field-box:focus-within {
+  background: #ffffff !important;
+  border-color: #002855 !important;
+  box-shadow: 0 0 0 4px rgba(0, 40, 85, 0.14) !important;
+}
+
+body.light-mode .search-field-box input {
+  color: #0f172a !important;
+}
+
+body.light-mode .search-field-box input::placeholder {
+  color: #9ca3af !important;
+}
+
+body.light-mode table.system-table thead th {
+  background: #f8fafc !important;
+  color: #002855 !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+}
+
+body.light-mode table.system-table tbody tr td {
+  color: #0f172a !important;
+}
+
+body.light-mode .form-label-title {
+  color: #0f172a !important;
+}
+
+body.light-mode .detail-stat-pill .label {
+  color: #64748b !important;
+}
+
+body.light-mode .detail-stat-pill .value {
+  color: #0f172a !important;
+}
+
+body.light-mode .btn-core.primary {
+  background: #F2A900 !important;
+  color: #002855 !important;
+}
+
+body.light-mode .btn-core.primary:hover {
+  background: #002855 !important;
+  color: #ffffff !important;
+}
+
+body.light-mode .btn-core.secondary {
+  background: #ffffff !important;
+  color: #002855 !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+body.light-mode .btn-core.secondary:hover {
+  background: #f8fafc !important;
+  border-color: #002855 !important;
+}
+
+body.light-mode .bottom-statusbar {
+  background: #ffffff !important;
+  border-top: 1px solid #e2e8f0 !important;
+  color: #64748b !important;
 }
 
 </style>
@@ -8109,7 +8270,168 @@ function printPortalQrPoster() {
     <style>body{font-family:Arial,sans-serif;text-align:center;padding:40px;color:#001F5B}
     .card{border:3px solid #001F5B;border-radius:16px;padding:30px;max-width:440px;margin:auto}
     h1{font-size:22px;margin:0 0 8px}p{color:#334155;font-size:14px}img{margin:18px 0;width:240px;height:240px}
-    .url{font-size:11px;color:#64748b;word-break:break-all;margin-top:10px}</style></head>
+    .url{font-size:11px;color:#64748b;word-break:break-all;margin-top:10px}/* ══════════════ TEMA GLOBAL LEARN UNAH (CLARO & OSCURO) ══════════════ */
+.topbar-nav {
+  border-bottom: 2px solid rgba(242, 169, 0, 0.55);
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #00112B 0%, #00204A 55%, #002855 100%);
+}
+
+.btn-core.primary {
+  background: #F2A900;
+  color: #002855;
+  font-weight: 800;
+}
+
+.btn-core.primary:hover {
+  background: #002855;
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px -4px rgba(0, 40, 85, 0.45);
+}
+
+body.light-mode {
+  --navy: #002855;
+  --navy-dark: #e2e8f0;
+  --navy-mid: #0A3A75;
+  --navy-subtle: #eff6ff;
+  --gold: #F2A900;
+  --gold-hover: #D99600;
+  --green: #16a34a;
+  --red: #dc2626;
+  --cyan: #0284c7;
+  --bg-main: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-card-alt: #f8fafc;
+  --bg-hover: #e2e8f0;
+  --border: #e2e8f0;
+  --border-focus: #002855;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --text-dim: #64748b;
+  --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.025);
+}
+
+body.light-mode .sidebar {
+  background: linear-gradient(180deg, #002855 0%, #001A38 100%) !important;
+  border-right: 1px solid rgba(0, 40, 85, 0.12);
+}
+
+body.light-mode .nav-btn.active {
+  background: rgba(242, 169, 0, 0.18) !important;
+  color: #FFFFFF !important;
+  border-left: 3px solid #F2A900;
+}
+
+body.light-mode .topbar-nav {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 3px solid #F2A900 !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03) !important;
+}
+
+body.light-mode .software-card,
+body.light-mode .kpi-tile {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.04) !important;
+}
+
+body.light-mode .card-heading-title {
+  color: #002855 !important;
+}
+
+body.light-mode .tab-strip-control {
+  background: #ffffff;
+  border: 1px solid #e3e8ee;
+  border-radius: 999px;
+  padding: 4px;
+  box-shadow: 0 1px 2px rgba(14, 17, 22, 0.04);
+}
+
+body.light-mode .tab-pill-btn {
+  border-radius: 999px;
+  color: #5b6472;
+}
+
+body.light-mode .tab-pill-btn.active {
+  background: #002855 !important;
+  color: #ffffff !important;
+}
+
+body.light-mode .search-field-box {
+  background: #F3F3F3 !important;
+  border: 2px solid transparent !important;
+  border-radius: 10px !important;
+  transition: all 0.25s ease;
+}
+
+body.light-mode .search-field-box:focus-within {
+  background: #ffffff !important;
+  border-color: #002855 !important;
+  box-shadow: 0 0 0 4px rgba(0, 40, 85, 0.14) !important;
+}
+
+body.light-mode .search-field-box input {
+  color: #0f172a !important;
+}
+
+body.light-mode .search-field-box input::placeholder {
+  color: #9ca3af !important;
+}
+
+body.light-mode table.system-table thead th {
+  background: #f8fafc !important;
+  color: #002855 !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+}
+
+body.light-mode table.system-table tbody tr td {
+  color: #0f172a !important;
+}
+
+body.light-mode .form-label-title {
+  color: #0f172a !important;
+}
+
+body.light-mode .detail-stat-pill .label {
+  color: #64748b !important;
+}
+
+body.light-mode .detail-stat-pill .value {
+  color: #0f172a !important;
+}
+
+body.light-mode .btn-core.primary {
+  background: #F2A900 !important;
+  color: #002855 !important;
+}
+
+body.light-mode .btn-core.primary:hover {
+  background: #002855 !important;
+  color: #ffffff !important;
+}
+
+body.light-mode .btn-core.secondary {
+  background: #ffffff !important;
+  color: #002855 !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+body.light-mode .btn-core.secondary:hover {
+  background: #f8fafc !important;
+  border-color: #002855 !important;
+}
+
+body.light-mode .bottom-statusbar {
+  background: #ffffff !important;
+  border-top: 1px solid #e2e8f0 !important;
+  color: #64748b !important;
+}
+
+</style></head>
     <body><div class="card"><h1>UNAH Telecentro Ocotepeque</h1>
     <p><b>Portal de Actualización de Datos Estudiantiles</b></p>
     <p>Escanea el código QR con la cámara de tu celular para actualizar tu teléfono, correo y situación laboral.</p>

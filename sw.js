@@ -1,5 +1,5 @@
 // Service Worker - Dashboard UNAH Telecentro Ocotepeque
-const CACHE_NAME = 'dashboard-unah-v44';
+const CACHE_NAME = 'dashboard-unah-v45';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const LOCAL_ASSETS = [
   './manifest.json'
 ];
 const CDN_ASSETS = [
-  'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap',
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
   'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',

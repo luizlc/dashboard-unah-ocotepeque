@@ -3392,6 +3392,27 @@ body.light-mode .bottom-statusbar {
         </div>
       </div>
 
+      <!-- CHARTS ROW 4: EMPLEABILIDAD POR CARRERA & SECTORES LABORALES -->
+      <div class="two-col-grid">
+        <div class="software-card">
+          <div class="card-header-bar">
+            <span class="card-heading-title"><i class="fa-solid fa-user-tie" style="color:var(--gold)"></i> Empleabilidad por Carrera (% Labora)</span>
+          </div>
+          <div class="card-body-content">
+            <div class="chart-container-fluid"><canvas id="chartCareerEmploymentCanvas"></canvas></div>
+          </div>
+        </div>
+
+        <div class="software-card">
+          <div class="card-header-bar">
+            <span class="card-heading-title"><i class="fa-solid fa-building" style="color:var(--cyan)"></i> Sectores Laborales de Estudiantes</span>
+          </div>
+          <div class="card-body-content">
+            <div class="chart-container-fluid"><canvas id="chartSectorCanvas"></canvas></div>
+          </div>
+        </div>
+      </div>
+
       <!-- RECENT ACTIVITY TABLE -->
       <div class="software-card">
         <div class="card-header-bar">
@@ -3446,12 +3467,37 @@ body.light-mode .bottom-statusbar {
           </div>
         </div>
         <div class="header-actions-row">
+          <button class="btn-core secondary" onclick="openDataQualityAuditModal()" title="Detectar duplicados, correos y teléfonos inválidos">
+            <i class="fa-solid fa-shield-halved" style="color:var(--cyan)"></i> Auditoría
+          </button>
           <button class="btn-core secondary" onclick="openReconcileModal()" style="border-color:var(--gold);color:var(--gold)">
             <i class="fa-solid fa-file-import"></i> Conciliar Matrícula
           </button>
           <button class="btn-core secondary" onclick="exportDataExcel(true)"><i class="fa-solid fa-file-excel"></i> Excel</button>
           <button class="btn-core secondary" onclick="exportDataCSV(true)"><i class="fa-solid fa-file-csv"></i> CSV</button>
           <button class="btn-core primary" onclick="openStudentModal()"><i class="fa-solid fa-plus"></i> Nuevo</button>
+        </div>
+      </div>
+
+      <div class="software-card" id="bulkActionToolbar" style="display:none;margin-bottom:12px;border-left:4px solid var(--gold)">
+        <div class="card-body-content" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 16px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="status-pill graduated" id="bulkSelectedCountBadge">0 seleccionados</span>
+            <button type="button" class="btn-core secondary small" onclick="selectAllFilteredStudents()">Seleccionar todos los filtrados</button>
+            <button type="button" class="btn-core secondary small" onclick="clearStudentSelection()">Limpiar selección</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <select class="select-filter-custom" id="bulkStatusTargetSelect" style="min-width:140px">
+              <option value="">Cambiar estado a…</option>
+              <option value="Activo">Activo</option>
+              <option value="Graduado">Graduado</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+            <button type="button" class="btn-core primary small" onclick="applyBulkStatusChange()"><i class="fa-solid fa-check"></i> Aplicar Estado</button>
+            <button type="button" class="btn-core secondary small" onclick="exportSelectedStudentsExcel()"><i class="fa-solid fa-file-excel"></i> Exportar</button>
+            <button type="button" class="btn-core secondary small" onclick="sendBulkEmailToSelected()"><i class="fa-solid fa-envelope"></i> Correo</button>
+            <button type="button" class="btn-core secondary small" onclick="launchPortalUpdateCampaign(true)"><i class="fa-brands fa-whatsapp" style="color:var(--green)"></i> Campaña Portal</button>
+          </div>
         </div>
       </div>
 
@@ -3476,6 +3522,12 @@ body.light-mode .bottom-statusbar {
               <option value="SI">Trabaja</option>
               <option value="NO">No trabaja</option>
             </select>
+            <select class="select-filter-custom" id="filterEntryYearSelect" onchange="applyFiltersToTable()" title="Filtrar por año de ingreso">
+              <option value="">Año ingreso (Todos)</option>
+            </select>
+            <select class="select-filter-custom" id="filterGradYearSelect" onchange="applyFiltersToTable()" title="Filtrar por año de graduación">
+              <option value="">Año graduación (Todos)</option>
+            </select>
             <select class="select-filter-custom" id="filterContactSelect" onchange="applyFiltersToTable()" title="Auditoría de datos de contacto">
               <option value="">Contacto (Todos)</option>
               <option value="no_phone">Sin teléfono</option>
@@ -3497,7 +3549,7 @@ body.light-mode .bottom-statusbar {
             <thead>
               <tr>
                 <th style="width:28px">
-                  <input type="checkbox" onchange="document.querySelectorAll('#studentMainTableBody input[type=checkbox]').forEach(c=>c.checked=this.checked)">
+                  <input type="checkbox" id="tableSelectAllCheckbox" onchange="toggleSelectAllPageStudents(this.checked)">
                 </th>
                 <th>Estudiante</th>
                 <th>N° Cuenta</th>
@@ -3597,12 +3649,15 @@ body.light-mode .bottom-statusbar {
               <label class="form-label-title">Mensaje Institucional</label>
               <textarea class="form-input-text" id="commBodyTextarea" rows="6" placeholder="Estimados estudiantes del Telecentro Ocotepeque…"></textarea>
             </div>
-            <div style="display:flex;gap:8px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn-core primary" style="flex:1" onclick="generateBroadcastMessage()">
                 <i class="fa-solid fa-paper-plane"></i> Generar formato
               </button>
               <button class="btn-core secondary" onclick="broadcastWhatsApp()" title="Enviar por WhatsApp">
                 <i class="fa-brands fa-whatsapp" style="color:var(--green)"></i> WhatsApp
+              </button>
+              <button class="btn-core secondary" onclick="launchPortalUpdateCampaign(false)" title="Generar invitación para actualizar datos en el Portal Estudiantil">
+                <i class="fa-solid fa-link" style="color:var(--gold)"></i> Campaña Actualización
               </button>
             </div>
           </div>
@@ -4294,6 +4349,41 @@ body.light-mode .bottom-statusbar {
   </div>
 </div>
 
+<!-- ══════════════ MODAL: AUDITORÍA DE DUPLICADOS E INCONSISTENCIAS ══════════════ -->
+<div class="modal-backdrop-overlay" id="dataAuditModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-dialog-box" style="max-width:760px">
+    <div class="modal-header-row">
+      <h3><i class="fa-solid fa-shield-halved" style="color:var(--cyan)"></i> Auditoría de Calidad y Duplicados</h3>
+      <button class="modal-close-icon-btn" onclick="document.getElementById('dataAuditModal').classList.remove('show')">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px">
+      Análisis automático del padrón para detectar números de cuenta duplicados, correos inválidos, teléfonos incompletos y registros sin medio de contacto.
+    </p>
+    <div class="kpi-container-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">
+      <div class="kpi-tile red" style="padding:12px">
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700">CUENTAS DUPLICADAS</span>
+        <b id="auditDupCount" style="font-size:22px;display:block;margin-top:4px">0</b>
+      </div>
+      <div class="kpi-tile gold" style="padding:12px">
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700">CORREOS INVÁLIDOS</span>
+        <b id="auditBadEmailCount" style="font-size:22px;display:block;margin-top:4px">0</b>
+      </div>
+      <div class="kpi-tile cyan" style="padding:12px">
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700">TELÉFONOS INVÁLIDOS</span>
+        <b id="auditBadPhoneCount" style="font-size:22px;display:block;margin-top:4px">0</b>
+      </div>
+      <div class="kpi-tile purple" style="padding:12px">
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700">SIN CONTACTO</span>
+        <b id="auditNoContactCount" style="font-size:22px;display:block;margin-top:4px">0</b>
+      </div>
+    </div>
+    <div id="dataAuditListContainer" style="max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:10px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:16px">
+      <button class="btn-core secondary" onclick="document.getElementById('dataAuditModal').classList.remove('show')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <!-- ══════════════ CORE JAVASCRIPT ══════════════ -->
 <script>
 'use strict';
@@ -4644,6 +4734,7 @@ async function loadLiveSheetsData(forceFeedback = false) {
       try { localStorage.setItem(STUDENTS_CACHE_KEY, JSON.stringify(allStudents)); } catch (e) {}
       getEl('statusbarSyncMessage').textContent = `${allStudents.length} estudiantes · Google Sheets en vivo ✓`;
       refreshAllDashboardViews();
+      syncCloudConfigFromServer();
       if (forceFeedback) showToastNotification(`Sincronizados ${allStudents.length} registros desde Google Sheets.`);
     } else if (allStudents.length === 0) {
       getEl('statusbarSyncMessage').textContent = 'Sin registros recibidos de Google Sheets';
@@ -4755,6 +4846,8 @@ function renderDashboardCharts() {
   renderStatusDistributionChart();
   renderEmploymentChart();
   renderGenderChart();
+  renderCareerEmploymentChart();
+  renderSectorDistributionChart();
 }
 
 function renderGraduationYearChart() {
@@ -5071,6 +5164,99 @@ function renderGenderChart() {
   });
 }
 
+function renderCareerEmploymentChart() {
+  const canvas = getEl('chartCareerEmploymentCanvas');
+  if (!canvas) return;
+  destroyChartSafely('careerEmpChart');
+  const src = isDashboardFiltered() ? dashStudents : allStudents;
+  const stats = {};
+  src.forEach(s => {
+    const c = (s.carrera || 'Otra').trim();
+    if (!stats[c]) stats[c] = { total: 0, works: 0 };
+    stats[c].total++;
+    if ((s.trabaja || '').toUpperCase() === 'SI') stats[c].works++;
+  });
+  const top = Object.entries(stats)
+    .sort((a, b) => b[1].total - a[1].total)
+    .slice(0, 7);
+  const labels = top.map(([c]) => c.length > 22 ? c.slice(0, 20) + '…' : c);
+  const pcts = top.map(([, v]) => v.total ? Math.round((v.works / v.total) * 100) : 0);
+
+  chartInstances['careerEmpChart'] = new Chart(canvas.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: '% que labora',
+        data: pcts,
+        backgroundColor: '#F2A900',
+        hoverBackgroundColor: '#002855',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const info = top[ctx.dataIndex][1];
+              return ` ${ctx.parsed.x}% (${info.works} de ${info.total} laboran)`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { min: 0, max: 100, ticks: { color: '#64748b', callback: v => v + '%' }, grid: { color: 'rgba(148,163,184,0.15)' } },
+        y: { ticks: { color: '#829DC9', font: { size: 11 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+function renderSectorDistributionChart() {
+  const canvas = getEl('chartSectorCanvas');
+  if (!canvas) return;
+  destroyChartSafely('sectorChart');
+  const src = isDashboardFiltered() ? dashStudents : allStudents;
+  const counts = {};
+  src.forEach(s => {
+    if ((s.trabaja || '').toUpperCase() !== 'SI') return;
+    const sec = (s.sector || s.empresa || 'No especificado').trim() || 'No especificado';
+    counts[sec] = (counts[sec] || 0) + 1;
+  });
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const labels = entries.length ? entries.map(e => e[0]) : ['Sin datos laborales'];
+  const values = entries.length ? entries.map(e => e[1]) : [1];
+
+  chartInstances['sectorChart'] = new Chart(canvas.getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        backgroundColor: entries.length ? ['#002855', '#F2A900', '#0284c7', '#16a34a', '#7C3AED', '#64748b'] : ['#cbd5e1'],
+        borderWidth: 0,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '60%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: '#829DC9', font: { size: 11 }, boxWidth: 12, padding: 10 }
+        }
+      }
+    }
+  });
+}
+
 // ═══ RECENT ACTIVITY LIST ═══
 function renderRecentAlertsList() {
   const atRisk = allStudents.filter(s => s._risk);
@@ -5125,7 +5311,9 @@ function handleGlobalSearch(query) {
   }
 }
 
-// ═══ STUDENTS TABLE ═══
+// ═══ STUDENTS TABLE & BULK ACTIONS ═══
+let selectedStudentAccounts = new Set();
+
 function populateCareerFilterOptions() {
   const selectEl = getEl('filterCareerSelect');
   const currentVal = selectEl.value;
@@ -5135,6 +5323,24 @@ function populateCareerFilterOptions() {
     uniqueCareers.map(c => `<option value="${c}">${c}</option>`).join('');
 
   if (currentVal) selectEl.value = currentVal;
+
+  const entrySel = getEl('filterEntryYearSelect');
+  if (entrySel) {
+    const curE = entrySel.value;
+    const entryYears = [...new Set(allStudents.map(s => String(s.ingreso || '').trim()).filter(y => /^\d{4}$/.test(y)))].sort((a, b) => b - a);
+    entrySel.innerHTML = '<option value="">Año ingreso (Todos)</option>' +
+      entryYears.map(y => `<option value="${y}">${y}</option>`).join('');
+    if (curE) entrySel.value = curE;
+  }
+
+  const gradSel = getEl('filterGradYearSelect');
+  if (gradSel) {
+    const curG = gradSel.value;
+    const gradYears = [...new Set(allStudents.map(s => String(s.graduacion || '').trim()).filter(y => /^\d{4}$/.test(y)))].sort((a, b) => b - a);
+    gradSel.innerHTML = '<option value="">Año graduación (Todos)</option>' +
+      gradYears.map(y => `<option value="${y}">${y}</option>`).join('');
+    if (curG) gradSel.value = curG;
+  }
 }
 
 function applyFiltersToTable() {
@@ -5142,6 +5348,8 @@ function applyFiltersToTable() {
   const careerQ = getEl('filterCareerSelect').value;
   const statusQ = getEl('filterStatusSelect').value;
   const worksQ = getEl('filterWorksSelect').value;
+  const entryYearQ = (getEl('filterEntryYearSelect') || {}).value || '';
+  const gradYearQ = (getEl('filterGradYearSelect') || {}).value || '';
   const contactQ = (getEl('filterContactSelect') || {}).value || '';
 
   filteredStudents = allStudents.filter(s => {
@@ -5164,6 +5372,12 @@ function applyFiltersToTable() {
       if (statusQ === 'Inactivo' && !isStudentInactive(s.estado)) return false;
     }
     if (worksQ && (s.trabaja || '').toUpperCase() !== worksQ) {
+      return false;
+    }
+    if (entryYearQ && String(s.ingreso || '').trim() !== entryYearQ) {
+      return false;
+    }
+    if (gradYearQ && String(s.graduacion || '').trim() !== gradYearQ) {
       return false;
     }
     if (contactQ) {
@@ -5216,9 +5430,11 @@ function renderStudentsTable() {
     } else {
       tbody.innerHTML = currentSlice.map((s, index) => {
         const globalIndex = startIndex + index;
+        const cuentaKey = String(s.cuenta || '').trim();
+        const isChecked = selectedStudentAccounts.has(cuentaKey) ? 'checked' : '';
         return `
           <tr>
-            <td><input type="checkbox" data-index="${globalIndex}"></td>
+            <td><input type="checkbox" data-cuenta="${escapeHtml(cuentaKey)}" ${isChecked} onchange="toggleStudentRowSelection('${escapeHtml(cuentaKey)}', this.checked)"></td>
             <td>
               <div class="student-meta-cell">
                 <div class="student-avatar-cell" style="background:linear-gradient(135deg,${getAvatarColor(s.nombre)})">${getInitials(s.nombre)}</div>
@@ -5247,11 +5463,202 @@ function renderStudentsTable() {
       }).join('');
     }
 
+    const selectAllEl = getEl('tableSelectAllCheckbox');
+    if (selectAllEl) {
+      selectAllEl.checked = currentSlice.length > 0 && currentSlice.every(s => selectedStudentAccounts.has(String(s.cuenta || '').trim()));
+    }
+    updateBulkToolbarUI();
     renderTablePagination(total);
   } else {
     renderStudentsCardsView(currentSlice);
+    updateBulkToolbarUI();
     renderTablePagination(total);
   }
+}
+
+function updateBulkToolbarUI() {
+  const bar = getEl('bulkActionToolbar');
+  const badge = getEl('bulkSelectedCountBadge');
+  if (!bar || !badge) return;
+  const count = selectedStudentAccounts.size;
+  bar.style.display = count > 0 ? 'block' : 'none';
+  badge.textContent = `${count} seleccionado${count === 1 ? '' : 's'}`;
+}
+
+function toggleStudentRowSelection(cuenta, checked) {
+  const key = String(cuenta || '').trim();
+  if (!key) return;
+  if (checked) selectedStudentAccounts.add(key);
+  else selectedStudentAccounts.delete(key);
+  updateBulkToolbarUI();
+}
+
+function toggleSelectAllPageStudents(checked) {
+  document.querySelectorAll('#studentMainTableBody input[type="checkbox"][data-cuenta]').forEach(cb => {
+    cb.checked = checked;
+    const key = cb.getAttribute('data-cuenta');
+    if (!key) return;
+    if (checked) selectedStudentAccounts.add(key);
+    else selectedStudentAccounts.delete(key);
+  });
+  updateBulkToolbarUI();
+}
+
+function selectAllFilteredStudents() {
+  filteredStudents.forEach(s => {
+    const k = String(s.cuenta || '').trim();
+    if (k) selectedStudentAccounts.add(k);
+  });
+  renderStudentsTable();
+}
+
+function clearStudentSelection() {
+  selectedStudentAccounts.clear();
+  renderStudentsTable();
+}
+
+function getSelectedStudentsList() {
+  return allStudents.filter(s => selectedStudentAccounts.has(String(s.cuenta || '').trim()));
+}
+
+function exportSelectedStudentsExcel() {
+  const list = getSelectedStudentsList();
+  if (!list.length) {
+    showToastNotification('Selecciona al menos un estudiante.', 'error');
+    return;
+  }
+  exportFilteredSubSheet(list, 'Seleccionados');
+}
+
+function sendBulkEmailToSelected() {
+  const list = getSelectedStudentsList();
+  const emails = [...new Set(list.map(s => (s.correo || '').trim()).filter(e => e.includes('@')))];
+  if (!emails.length) {
+    showToastNotification('Ninguno de los estudiantes seleccionados tiene correo válido.', 'error');
+    return;
+  }
+  const url = `mailto:?bcc=${encodeURIComponent(emails.join(','))}&subject=${encodeURIComponent('Comunicado Oficial - UNAH Telecentro Ocotepeque')}`;
+  window.open(url, '_blank');
+  showToastNotification(`Abriendo cliente de correo para ${emails.length} destinatarios.`);
+}
+
+async function applyBulkStatusChange() {
+  const newStatus = (getEl('bulkStatusTargetSelect') || {}).value || '';
+  if (!newStatus) {
+    showToastNotification('Elige el nuevo estado a aplicar.', 'error');
+    return;
+  }
+  const list = getSelectedStudentsList();
+  if (!list.length) return;
+  if (!confirm(`¿Cambiar el estado de ${list.length} estudiante(s) a "${newStatus}"?`)) return;
+
+  const endpoint = appConfig.appsScriptUrl || APPS_SCRIPT_ENDPOINT;
+  let synced = 0;
+  list.forEach(s => {
+    s.estado = newStatus;
+    s._risk = computeRiskFlag(s);
+  });
+  try { localStorage.setItem(STUDENTS_CACHE_KEY, JSON.stringify(allStudents)); } catch (e) {}
+  refreshAllDashboardViews();
+
+  for (const s of list) {
+    try {
+      await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'update',
+          adminToken: getAdminToken(),
+          cuenta: s.cuenta,
+          estado: newStatus,
+          origen: 'Acción Masiva Admin'
+        })
+      });
+      synced++;
+    } catch (e) {}
+  }
+  showToastNotification(`Estado actualizado a "${newStatus}" en ${synced}/${list.length} registros.`);
+}
+
+function launchPortalUpdateCampaign(useSelected) {
+  const portalUrl = `${window.location.origin}/estudiantes.html`;
+  const list = useSelected ? getSelectedStudentsList() : (_lastCommFilteredList && _lastCommFilteredList.length ? _lastCommFilteredList : allStudents);
+  const incomplete = list.filter(s => !(s.correo || '').trim() || !(s.celular || '').trim());
+  const targetSample = (incomplete.length ? incomplete : list).find(s => formatWhatsAppNumber(s.celular));
+  const message = `¡Hola! Le saluda el Telecentro UNAH Ocotepeque. Le invitamos a actualizar sus datos de contacto y situación laboral en nuestro Portal de Autogestión Estudiantil:\n\n🔗 ${portalUrl}\n\nSolo ingrese su número de cuenta para verificar y completar su ficha. ¡Gracias!`;
+
+  if (useSelected && targetSample) {
+    const cleanPhone = formatWhatsAppNumber(targetSample.celular);
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`, '_blank');
+    showToastNotification(`Abriendo WhatsApp con enlace del Portal para ${targetSample.nombre}.`);
+    return;
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(message).catch(() => {});
+  }
+  const outCard = getEl('commOutputCard');
+  const outBox = getEl('commFinalTextOutput');
+  if (outBox && outCard) {
+    outBox.value = message;
+    outCard.style.display = 'block';
+    outCard.scrollIntoView({ behavior: 'smooth' });
+  }
+  showToastNotification(`Mensaje de campaña copiado (${incomplete.length} estudiantes con datos pendientes).`);
+}
+
+function openDataQualityAuditModal() {
+  const modal = getEl('dataAuditModal');
+  if (!modal) return;
+
+  const accountCounts = {};
+  allStudents.forEach(s => {
+    const k = String(s.cuenta || '').trim();
+    if (k) accountCounts[k] = (accountCounts[k] || 0) + 1;
+  });
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const duplicates = allStudents.filter(s => accountCounts[String(s.cuenta || '').trim()] > 1);
+  const badEmails = allStudents.filter(s => (s.correo || '').trim() && !emailRegex.test((s.correo || '').trim()));
+  const badPhones = allStudents.filter(s => {
+    const raw = (s.celular || '').trim();
+    if (!raw) return false;
+    const digits = raw.replace(/\D/g, '');
+    return digits.length < 8;
+  });
+  const noContact = allStudents.filter(s => !(s.celular || '').trim() && !(s.correo || '').trim());
+
+  getEl('auditDupCount').textContent = duplicates.length;
+  getEl('auditBadEmailCount').textContent = badEmails.length;
+  getEl('auditBadPhoneCount').textContent = badPhones.length;
+  getEl('auditNoContactCount').textContent = noContact.length;
+
+  const issues = [
+    ...duplicates.map(s => ({ tipo: 'Cuenta duplicada', color: 'inactive', s, detalle: s.cuenta })),
+    ...badEmails.map(s => ({ tipo: 'Correo inválido', color: 'risk', s, detalle: s.correo })),
+    ...badPhones.map(s => ({ tipo: 'Teléfono incompleto', color: 'risk', s, detalle: s.celular })),
+    ...noContact.slice(0, 25).map(s => ({ tipo: 'Sin contacto', color: 'neutral', s, detalle: 'Falta teléfono y correo' }))
+  ];
+
+  const box = getEl('dataAuditListContainer');
+  if (!issues.length) {
+    box.innerHTML = '<div style="text-align:center;padding:24px;color:var(--green);font-weight:700">✓ ¡Excelente! No se encontraron inconsistencias ni duplicados en el padrón.</div>';
+  } else {
+    box.innerHTML = issues.slice(0, 60).map(item => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-bottom:1px solid var(--border)">
+        <div style="min-width:0">
+          <strong style="font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(item.s.nombre || '—')} <span style="color:var(--gold);font-family:'JetBrains Mono',monospace">(${escapeHtml(item.s.cuenta || '—')})</span></strong>
+          <small style="color:var(--text-muted)">${escapeHtml(item.detalle)}</small>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <span class="status-pill ${item.color}">${item.tipo}</span>
+          <button type="button" class="btn-core secondary small" onclick="getEl('dataAuditModal').classList.remove('show');openStudentExpedienteByAccount('${escapeHtml(item.s.cuenta)}')">Revisar</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  modal.classList.add('show');
 }
 
 function renderStudentsCardsView(slice) {
@@ -6202,11 +6609,61 @@ function saveSystemConfiguration(silent = false) {
     localStorage.setItem('siete_v2_cfg', JSON.stringify(appConfig));
   } catch (e) {}
 
+  saveCloudConfigToServer();
+
   // Re-calculate risk flags
   allStudents.forEach(s => s._risk = computeRiskFlag(s));
   refreshAllDashboardViews();
 
   if (!silent) showToastNotification('Configuración guardada exitosamente.');
+}
+
+async function syncCloudConfigFromServer() {
+  const endpoint = appConfig.appsScriptUrl || APPS_SCRIPT_ENDPOINT;
+  if (!endpoint || !getAdminToken()) return;
+  try {
+    const res = await fetch(`${endpoint}?action=getCloudConfig&adminToken=${encodeURIComponent(getAdminToken())}&t=${Date.now()}`);
+    const data = await res.json();
+    if (data && data.status === 'success' && data.config) {
+      let changed = false;
+      if (Array.isArray(data.config.events)) {
+        appConfig.events = data.config.events;
+        changed = true;
+      }
+      if (data.config.graduationGoal) {
+        appConfig.graduationGoal = Number(data.config.graduationGoal) || appConfig.graduationGoal;
+        changed = true;
+      }
+      if (data.config.riskYearsThreshold) {
+        appConfig.riskYearsThreshold = Number(data.config.riskYearsThreshold) || appConfig.riskYearsThreshold;
+        changed = true;
+      }
+      if (changed) {
+        try { localStorage.setItem('siete_v2_cfg', JSON.stringify(appConfig)); } catch (e) {}
+        if (typeof renderCalendarEventsList === 'function') renderCalendarEventsList();
+        if (typeof startGraduationCountdownTimer === 'function') startGraduationCountdownTimer();
+        if (typeof renderKpiCards === 'function') renderKpiCards();
+      }
+    }
+  } catch (e) {}
+}
+
+async function saveCloudConfigToServer() {
+  const endpoint = appConfig.appsScriptUrl || APPS_SCRIPT_ENDPOINT;
+  if (!endpoint || !getAdminToken()) return;
+  try {
+    await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'saveCloudConfig',
+        adminToken: getAdminToken(),
+        events: appConfig.events || [],
+        graduationGoal: appConfig.graduationGoal || 150,
+        riskYearsThreshold: appConfig.riskYearsThreshold || 3
+      })
+    });
+  } catch (e) {}
 }
 
 async function testLiveAppsScriptConnection() {

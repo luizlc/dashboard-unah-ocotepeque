@@ -9,18 +9,18 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     
     <style>
 
         :root {
-            --unah-navy: #001F5B;
-            --unah-navy-dark: #001238;
-            --unah-navy-light: #0A2F7D;
-            --unah-gold: #FFB300;
-            --unah-gold-hover: #E69D00;
+            --unah-navy: #002855;
+            --unah-navy-dark: #00122E;
+            --unah-navy-light: #0A3A75;
+            --unah-gold: #F2A900;
+            --unah-gold-hover: #D99600;
             --bg-page: #0B132B;
             --bg-card: #111C44;
             --bg-card-subtle: #1C2B5E;
@@ -29,27 +29,53 @@
             --text-primary: #FFFFFF;
             --text-secondary: #94A3B8;
             --text-muted: #64748B;
-            --status-active: #00A8CC;
-            --status-graduated: #10B981;
-            --status-inactive: #EF4444;
+            --status-active: #0284C7;
+            --status-graduated: #16A34A;
+            --status-inactive: #DC2626;
             --radius-sm: 8px;
             --radius-md: 14px;
-            --radius-lg: 20px;
+            --radius-lg: 16px;
             --transition-theme: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
-        /* MODO CLARO */
+        /* MODO CLARO (GLOBAL LEARN UNAH) */
         body.light-mode {
-            --bg-page: #F1F5F9;
-            --bg-card: #FFFFFF;
-            --bg-card-subtle: #F8FAFC;
-            --bg-input: #FFFFFF;
-            --border-color: #CBD5E1;
-            --text-primary: #0F172A;
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-card-subtle: #f8fafc;
+            --bg-input: #ffffff;
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
             --text-secondary: #475569;
-            --text-muted: #64748B;
-            background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%) !important;
+            --text-muted: #64748b;
+            background: #f1f5f9 !important;
         }
+
+        body.light-mode .portal-header {
+            border-bottom: 3px solid #F2A900 !important;
+        }
+
+        body.light-mode .btn-save {
+            background: #F2A900;
+            color: #002855;
+            font-weight: 800;
+        }
+
+        body.light-mode .btn-save:hover {
+            background: #002855;
+            color: #ffffff;
+        }
+
+        .field-validation-msg {
+            font-size: 0.76rem;
+            margin-top: 6px;
+            font-weight: 600;
+            display: none;
+        }
+        .field-validation-msg.ok { color: #16a34a; display: block; }
+        .field-validation-msg.err { color: #dc2626; display: block; }
+        .edit-input.input-valid { border-color: #16a34a !important; }
+        .edit-input.input-invalid { border-color: #dc2626 !important; }
 
         /* RESET GLOBAL Y PROTECCIÓN ANTI-COPIA */
         *, *::before, *::after {
@@ -68,7 +94,7 @@
         }
 
         body {
-            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background: linear-gradient(135deg, var(--unah-navy-dark) 0%, var(--bg-page) 100%);
             color: var(--text-primary);
             min-height: 100vh;
@@ -1363,8 +1389,9 @@
                         </select>
                         <input type="tel" id="editCelular" class="edit-input intl-phone-input"
                                placeholder="Ej. 9876-5432 o +504 9876-5432" maxlength="25"
-                               oninput="formatIntlPhoneInput(this)">
+                               oninput="formatIntlPhoneInput(this); validatePhoneLive(this)">
                     </div>
+                    <div id="phoneValidationMsg" class="field-validation-msg"></div>
                     <div id="whatsappTestRow" class="whatsapp-test-row" style="display:none;">
                         <a id="btnTestWhatsapp" href="#" target="_blank" class="btn-whatsapp-test" title="Probar apertura de chat en WhatsApp">
                             <i class="fa-brands fa-whatsapp"></i> Probar en WhatsApp
@@ -1419,7 +1446,8 @@
                         <span class="edit-badge">Editable</span>
                     </div>
                     <input type="email" id="editCorreo" class="edit-input"
-                           placeholder="Ej. usuario@unah.hn">
+                           placeholder="Ej. usuario@unah.hn" oninput="validateEmailLive(this)">
+                    <div id="emailValidationMsg" class="field-validation-msg"></div>
                 </div>
             </div>
 
@@ -1883,8 +1911,13 @@
         var puesto = document.getElementById('editPuesto') ? document.getElementById('editPuesto').value.trim() : '';
         var sector = document.getElementById('editSector') ? document.getElementById('editSector').value.trim() : '';
 
-        if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+        if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) {
             showAlert('error', '⚠️ Por favor ingresa un correo electrónico válido (ejemplo: usuario@unah.hn).');
+            return;
+        }
+        var rawPhoneDigits = (document.getElementById('editCelular').value || '').replace(/\D/g, '');
+        if (rawPhoneDigits && rawPhoneDigits.length < 8) {
+            showAlert('error', '⚠️ El número de teléfono debe tener al menos 8 dígitos.');
             return;
         }
 
@@ -2084,9 +2117,51 @@
         } catch(e) {}
     }
 
+    function validateEmailLive(inputEl) {
+        var msg = document.getElementById('emailValidationMsg');
+        if (!inputEl || !msg) return true;
+        var val = inputEl.value.trim();
+        inputEl.classList.remove('input-valid', 'input-invalid');
+        msg.className = 'field-validation-msg';
+        msg.textContent = '';
+        if (!val) return true;
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
+            inputEl.classList.add('input-valid');
+            msg.classList.add('ok');
+            msg.textContent = '✓ Formato de correo válido';
+            return true;
+        }
+        inputEl.classList.add('input-invalid');
+        msg.classList.add('err');
+        msg.textContent = '✗ Ingresa un correo válido (ej. nombre@unah.hn)';
+        return false;
+    }
+
+    function validatePhoneLive(inputEl) {
+        var msg = document.getElementById('phoneValidationMsg');
+        if (!inputEl || !msg) return true;
+        var digits = (inputEl.value || '').replace(/\D/g, '');
+        inputEl.classList.remove('input-valid', 'input-invalid');
+        msg.className = 'field-validation-msg';
+        msg.textContent = '';
+        if (!digits) return true;
+        if (digits.length >= 8) {
+            inputEl.classList.add('input-valid');
+            msg.classList.add('ok');
+            msg.textContent = '✓ Teléfono válido (' + digits.length + ' dígitos)';
+            return true;
+        }
+        inputEl.classList.add('input-invalid');
+        msg.classList.add('err');
+        msg.textContent = '✗ El teléfono debe tener al menos 8 dígitos';
+        return false;
+    }
+
     /* ==========================================================
        EXPORTACIÓN GLOBAL A WINDOW
     ========================================================== */
+    window.validateEmailLive = validateEmailLive;
+    window.validatePhoneLive = validatePhoneLive;
     window.toggleTheme = toggleTheme;
     window.searchStudent = searchStudent;
     window.saveStudentChanges = saveStudentChanges;
